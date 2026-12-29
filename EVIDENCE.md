@@ -43,25 +43,27 @@ Node 20+ 是声明兼容范围；本轮实际验证 `v24.12.0` 与 `v24.22.3` �
 
 ```text
 ..............................................                           [100%]
-46 passed in 70.34s (0:01:10)
+46 passed in 68.38s (0:01:08)
 ```
 
 `v24.12.0` 的完整输出：
 
 ```text
 ..............................................                           [100%]
-46 passed in 75.31s (0:01:15)
+46 passed in 67.57s (0:01:07)
 ```
 
-在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 467.89 秒）摘录：
+在 Node v24.22.3 下对最终交付提交的 `alt-ref` 完整判分，原始输出为 `46 passed in 72.33s (0:01:12)`。
+
+在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 438.31 秒）摘录：
 
 ```text
-review-p18901: 42 failed, 4 passed in 67.17s (0:01:07)
-solution-ref: 46 passed in 76.24s (0:01:16)
-alt-ref: 46 passed in 75.31s (0:01:15)
-evade-1: 2 failed, 44 passed in 76.58s (0:01:16)
-evade-2: 2 failed, 44 passed in 74.00s (0:01:13)
-evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
+review-p18901: 42 failed, 4 passed in 57.15s
+solution-ref: 46 passed in 67.57s (0:01:07)
+alt-ref: 46 passed in 70.95s (0:01:10)
+evade-1: 2 failed, 44 passed in 78.74s (0:01:18)
+evade-2: 2 failed, 44 passed in 69.72s (0:01:09)
+evade-3: 1 failed, 45 passed in 73.40s (0:01:13)
 ```
 
 矩阵退出码 0；完整逐项失败清单与结构见 `evidence/branch-matrix.json`。矩阵默认基线是远程存在的 `review-p18901`，而不再依赖远程不存在的 `main`；传入 `main` 时会映射到 `review-p18901`。基线 4 个通过项仍为旧库/旧服务/旧表约束/LICENSE 等题目给定条件。
@@ -86,7 +88,8 @@ evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
 - **独立 oracle**：旧库 SQL 逐表枚举 + `Decimal` 计算与目标库逐字段比对；旧服务与目标 `/legacy/claims` 输出逐字段 JSON 相等。
 - **边界覆盖**：除既有 36 项范围外，新增零/负合计、明细合计不一致、缺明细、无正数明细、超长备注+过期版本、超长备注+不存在申请、加载延迟/失败/重试、迁移失败、8 组错误码映射。
 - **反向验证**：基线 42F/4P；evade-1 2F/44P；evade-2 2F/44P；evade-3 1F/45P；两套正确实现各 46/46。旧 `alt-ref`（审查方提供）在本轮修复前运行审查方 `own_edge_tests.py` 为 `passed=39 failed=3`，其中两项是零合计接受并写入 12 笔/1 次 migration；修复后 `alt-ref` 与 `solution-ref` 运行同一 42 项脚本均为 `passed=42 failed=0`。
-- **传输实现无关性**：4 条 UI 错误注入测试此前替换 `window.fetch`，把 `frontend/src/api.ts` 的 `request` 等价改成 `XMLHttpRequest` 的合法变体因此出现 `4 failed, 5 passed`。现已改为 CDP 浏览器级延迟与 Playwright `page.route` 拦截；同一 XHR 变体 `46 passed in 67.43s`，正常 fetch 参考解 `46 passed in 73.76s`，退出码均为 0。修复前后原始输出记录在交接 `evidence_xhr_before.txt`、`evidence_xhr_full_fixed_raw.txt` 与 `evidence_r2_fetch_full_raw.txt`。
+- **传输实现无关性**：4 条 UI 错误注入测试此前替换 `window.fetch`，把 `frontend/src/api.ts` 的 `request` 等价改成 `XMLHttpRequest` 的合法变体因此出现 `4 failed, 5 passed`。现已改为 CDP 浏览器级延迟与 Playwright `page.route` 拦截；最终组合合法变体（含 XHR、SHA-512 指纹、不同中文 message、省略重置按钮）用最终判分器 `46 passed in 66.61s`。修复前后原始输出记录在交接 `evidence_xhr_before.txt` 与 `evidence_variant_fix_final_xhr.txt`。
+- **规格实现无关性**：审查方 `review-tmp/current` 的 UI 变体省略 TASK 未要求的“重置筛选”按钮，旧 UI 测试因此失败；后端变体把请求指纹算法改为 SHA-512 并更换 `version_conflict` 的中文 `message`，旧判分器因 `request_fingerprint` 长度 64 与精确 message 断言导致 2 项失败。最终判分器改为按 TASK 明文断言：筛选复位使用搜索框与状态下拉，不依赖重置按钮；指纹只要求非空字符串；错误 `message` 只要求中文说明；错误 `details` 按规格字段/值检查，允许额外字段；`migration_conflict` 不要求未规定的 details 内容。最终公开矩阵参考解/alt 各 46/46。
 
 ## 5. 截图与证据覆盖
 
