@@ -1,93 +1,81 @@
-# p18901 执行方八道闸门自查报告
+# p18901 执行方八道闸门自查报告（第 1 轮审查修复后）
 
-> 状态：`delivering`，等待工作台独立审查，未提交 solution。  
+> 状态：`delivering`，等待工作台独立审查第 2 轮，未提交 solution。  
 > 旧库冻结 SHA-256：`466b8e262f1234ffa6f1b9c41ba8412aaa3e5a2bbc4e08fe91ba6813b7ca782b`。  
-> 本文件是仓库内版本；含最终 commit 与公开链接校验的完整交接记录见工作台 `tasks/p18901/selfcheck.md`。
+> 本轮修复记录见 `FIXLOG.md`；含最终 commit SHA、公开链接校验与完整原始输出的交接记录见 `tasks/p18901/selfcheck.md`。
 
-## 4.1 内容与规格
+## 4.1 内容与规格 — 通过
 
-**结论：通过。**
+- `TASK.md` 定义了旧表、目标表约束、迁移幂等/增量/冲突/并发语义、REST 错误 envelope、界面固定文案（包括 `summary-total` 的“合计 ¥…”）、错误码映射、内部 AC 与范围。
+- 内部 AC1–AC6 逐条映射到 `docs/AC-MAP.md` 及测试；本轮补足 AC2 旧库合计/明细不变量、AC4 请求体校验顺序、AC5 加载/错误/重试/迁移失败/错误映射。
+- 边界：空库/空列表、空搜索、`%`/`_`/`\` 搜索、空 submitted_at、负向调整、0.01 精度、非法金额精度、零合计、负合计、合计不一致、缺明细、无正数明细、重复导入、8 路并发迁移、增量与冲突、同键/异键并发审批、预算竞争、空备注/超限备注、身份/角色/键/版本/状态错误、版本冲突恢复、预算不足、移动视口。
+- 全部姓名、部门、事由、审批意见与金额为虚构合成数据；`SOURCES.md` 声明来源与授权。
+- 中文固定文案由真实浏览器 E2E 与 `scripts/shoot.py` 的 DOM 实测断言检查；品牌名 `ClaimBridge`、单号 `CB-2026-*` 与操作人 ID 例外在 TASK.md 已限定。
 
-- `TASK.md` 完整定义旧表结构、金额/时间格式、目标表约束、迁移幂等/增量/冲突/并发语义、全部 REST 契约、错误码、中文界面固定文案、`data-testid`、内部 AC 与范围。
-- 内部 AC1–AC6 均能落到测试名或截图：见 `docs/AC-MAP.md` 与 `verifier/test_*.py`。
-- 边界输入覆盖：空库/空列表、搜索走空、非法金额精度、零/负向调整明细、空待办时间、空备注驳回、超 500 字备注、重复幂等键、同键并发、不同键并发、预算恰好不足、预算竞争、非法页大小/排序/期间、冲突回滚、迁移后审批保留、重启前快照重放。
-- 数据为虚构合成：`legacy/seed.py` 生成 12 笔申请/24 条明细/29 条事件/6 条预算；不含真实客户、生产数据、有效凭证或个人信息。
-- 界面固定文案全部为中文；动作、状态、类别、操作人映射均写进 `TASK.md` 和实现；`verifier/test_ui_e2e.py` 对可见文案与交互状态做断言。对“ClaimBridge”品牌名与 `CB-2026-*` 单号保留原文。
-
-## 4.2 交付物逐项对照
+## 4.2 交付物逐项对照 — 通过
 
 | 平台 AC 原文（问题 18901） | 交付物/证据 | 状态 |
 |---|---|---|
-| 1. 一道完整的「FastAPI + React·重构迁移」题：任务说明、初始 workspace、参考解、verifier 齐全 | `TASK.md`；`main` 初始骨架与可运行旧服务；`solution-ref`、`alt-ref`；`verifier/` | 有 |
-| 2. 环境能独立启动并稳定复现 | `README.md` 安装/构建/启动；无外部服务；`scripts/run_branch_matrix.py` 逐分支实测；交接 `selfcheck.md` 含全新克隆复验 | 有 |
-| 3. verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | 36 项测试：独立 HTTP + SQLite oracle + 真实 Edge E2E；`EVIDENCE.md`；分支矩阵；独立审查待工作台 | 有（独立复核待工作台审查 Agent） |
-| 4. 不完整实现与规避测试不通过；不同正确实现均通过 | `main` 4P/32F；`solution-ref` 36/36；`alt-ref` 36/36；`evade-1` 2F/34P；`evade-2` 2F/34P；`evade-3` 1F/35P | 有 |
+| 1. 一道完整的「FastAPI + React·重构迁移」题：任务说明、初始 workspace、参考解、verifier 齐全 | `TASK.md`；`review-p18901` 初始骨架与旧服务；`solution-ref`、`alt-ref`；`verifier/` | 有 |
+| 2. 环境能独立启动并稳定复现 | 固定旧库、无外部服务、SQLite 自动建表；双 Node 版本实测；匿名克隆/全新目录记录在交接 `selfcheck.md` | 有 |
+| 3. verifier 由工程师独立设计复核，覆盖功能与回归，含正确性检查，适用时含性能/交互 | 46 项（37 非浏览器 + 9 真实 Edge E2E）；旧服务/SQL oracle + 手算字面值；本轮补足首轮缺陷覆盖；独立复核待工作台审查 Agent | 有（第 2 轮独立审查待进行） |
+| 4. 不完整实现与规避测试不通过；不同正确实现均通过 | 基线 4P/42F；`solution-ref` 46/46；`alt-ref` 46/46；`evade-1` 2F/44P；`evade-2` 2F/44P；`evade-3` 1F/45P | 有 |
 | 5. 附来源与授权说明 | `SOURCES.md`、`LICENSE`（MIT）、`THIRD_PARTY_NOTICES.md` | 有 |
 
-反向核对：交付的 10 张截图、判分器、题面、两套实现与三条规避均指向上述 5 条平台 AC 或 `TASK.md` 内部 AC；没有超出任务范围的实拍、录音或外部账号素材。
+反向核对：仓库中每个交付文件均指向题面、判分、来源授权或证据；没有超出范围的实拍、录音、外部账号或来源不明素材。
 
-## 4.3 证据覆盖
+## 4.3 证据覆盖 — 通过
 
-**结论：通过。**
+- 15 张真实 Edge 截图（`01..15`），含主视图、空态、详情（滚动到操作区）、驳回校验/驳回成功/通过成功、版本冲突恢复、预算不足、移动视口、加载态、迁移失败、加载失败、重试恢复、权限错误映射。
+- `scripts/shoot.py` 生成时对每张图读取实际 DOM 文本/计数/属性/视口尺寸并逐项比较，`assertions_ok` 由全部 `actual == expected` 计算，失败即抛错退出 1；`reached_by_action` 与 `tap_expect_ok` 分开，非动作驱动截图的 `tap_expect_ok` 为 null。manifest 含 `assertion_semantics`、`dom_assertions`、15 个互异 SHA-256 与字节数。
+- 命令 `python scripts/shoot.py` 的原始输出：`wrote 15 screenshots, unique_sha256=15`，退出码 0。
+- 15 张图已逐张目视检查；04 已滚动到操作区显示通过/驳回按钮；11 使用整页显示加载文案；旧版 03/08 的排版与 toast 瑕疵也在前一轮目视中修正。
+- 截图前整页/视口均 `window.scrollTo(0,0)`；抽屉状态显式滚动 `.drawer-body`；状态图均有 DOM 断言与 manifest caption 对应。
 
-- 主视图：`01-migration-pending.png`、`02-main-list.png`（1440 宽整页）与 390×844 `10-mobile-main.png`。
-- AC 点名的状态：空态、待审批详情、驳回校验、驳回成功、通过成功、版本冲突恢复、预算不足。
-- 可点开控件的展开/结束态：迁移按钮、查看按钮打开抽屉、关闭按钮、两种审批按钮、备注输入、冲突后刷新与成功 toast。
-- `scripts/shoot.py` 每张截图均有 DOM 断言并把 `assertions`、`assertions_ok`、`tap_expect_ok`、真实 SHA-256 写入 `manifest.json`；脚本在生成后先检查 10 个 SHA-256 互异，再写盘：`wrote 10 screenshots, unique_sha256=10`。
-- 10 张截图均已逐张目视检查。`03` 已从视口截图改为整页以完整显示空态；`08` 通过清理旧 toast 的实现修复，确保错误画面不残留上一笔成功提示。
-- 视口截图/整页截图前调用 `window.scrollTo(0,0)`；抽屉错误状态显式把 `.drawer-body` 滚到底部；详情截图使用视口以保持遮罩固定位置。
+## 4.4 测试有效性（反向验证） — 通过
 
-## 4.4 测试有效性（反向验证）
+- 参考解开发轮 `python -m pytest -q verifier`：`46 passed in 70.82s`。
+- 最终 `scripts/run_branch_matrix.py`（v24.12.0）原始摘要：
 
-**结论：通过。**
+```text
+review-p18901: 42 failed, 4 passed in 51.97s
+solution-ref: 46 passed in 66.20s (0:01:06)
+alt-ref: 46 passed in 63.04s (0:01:03)
+evade-1: 2 failed, 44 passed in 66.35s (0:01:06)
+evade-2: 2 failed, 44 passed in 67.14s (0:01:07)
+evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
+```
 
-- 基线 `main`：`32 failed, 4 passed`；4 个通过项是冻结旧库/旧读 oracle、旧表无隐藏约束与许可证文件，这些是题目给定条件，不应由候选实现改变。
-- 两套正确实现：`solution-ref` 和 `alt-ref` 均 `36 passed`。
-- 规避矩阵：
-  - `evade-1`：重复同键不重放，只让 `test_ac4_idempotent_replay...` 与 `test_ac4_concurrent_same_key...` 失败；
-  - `evade-2`：增量快照覆盖旧行，只让 `test_ac2_incremental...` 与 `test_ac4_a_conflicting_snapshot...` 失败；
-  - `evade-3`：冲突后不重新拉取详情，只让 `test_ac5_version_conflict...` 失败。
-- 人工核过的字面期望值：`test_package.py` 1002 完整旧 JSON；`test_api_contract.py` 默认 ID 顺序、筛选总数与金额；`test_migration.py` 预算/金额字面值。
-- 测试不共享实现的错误假设：期望值来自旧服务、旧库 SQL 枚举与手算字面值；兼容接口与旧服务输出做 JSON 相等比较，不调用参考实现生成期望。
+- 基线 4 个通过项是冻结旧库/旧服务/旧表无隐藏约束/LICENSE；其余 42 项失败。
+- `evade-1` 仅失败 AC4 幂等重放/同键并发；`evade-2` 仅失败 AC2 增量冲突回滚/AC4 审批后冲突回滚；`evade-3` 仅失败 AC5 版本冲突重载。
+- 审查方自建 42 项边界脚本：修复前旧 `alt-ref` `passed=39 failed=3`（零合计 2 项 + note 顺序），修复后 `alt-ref` 与 `solution-ref` 均 `passed=42 failed=0`。
+- 手算字面值、旧服务 oracle、SQL 枚举见 `EVIDENCE.md`；测试不共享参考实现的错误快照。
 
-## 4.5 真实输入验证
+## 4.5 真实输入验证 — 范围内通过
 
-**结论：以本题范围内的固定合成旧库与双实现对照通过；未引入外部语料，属已知范围取舍。**
+- 固定旧库是本题的输入：12 笔申请、24 明细、29 事件、6 预算，逐行对照；零合计/负合计/明细不一致等非法快照作为负向输入均 422 且无写入。
+- 旧服务与目标兼容接口逐条 JSON 相等；旧库 SQL 枚举 vs 目标 SQL 枚举逐字段相等。
+- 未使用第三方公开语料：原创合成基准题的刻意范围选择，已在 `SOURCES.md`/`EVIDENCE.md` 说明。
 
-- 输入是冻结的 `legacy/claimbridge.db`（12 笔、24 明细、29 事件、6 预算，含负向调整与 0.10/0.20 元精度）。
-- 独立 oracle：旧服务读接口 vs 目标兼容读接口；旧库 SQL 枚举 vs 目标库 SQL 枚举。
-- 旧实现 vs 新实现差异量：无数据丢失（标题、人事、明细、事件、预算逐条相等）；旧系统无法满足的幂等、并发预算、乐观锁由 verifier 定向检出。
-- 没有使用第三方公开语料，因为本题包为原创合成基准任务；后续如客户要求真实语料，需另附授权来源。
+## 4.6 仓库与可访问性 — 提交前通过，公开复核记录在交接
 
-## 4.6 仓库与可访问性
+- 修复轮提交前已核对工作树只含预期变更；远程不存在 `main`，只推 `review-p18901`、`solution-ref`、`alt-ref`、`evade-1..3`。
+- 最终公开仓库匿名克隆、GitHub raw/blob 逐字节校验、`scripts/linkcheck.py`、`validateDeliveryFile` 与公开矩阵复跑结果记录在交接 `selfcheck.md`；不在受审 commit 内追写结果以避免循环 SHA。
+- 仓库无 `.venv`、`node_modules`、`dist`、临时数据库、个人数据或凭证；`gitattributes` 为 `* -text`。
 
-**结论：提交前本地检查通过；公开仓库与匿名复验记录在交接文件（同一受审内容）。**
+## 4.7 自述一致性 — 通过
 
-- 本地 `.gitignore` 排除 `.venv`、`node_modules`、`dist`、`var`、`__pycache__` 与日志；仓库无临时数据库、无密钥、无 token。
-- `git status` 提交后干净；分支：`main`、`solution-ref`、`alt-ref`、`evade-1`、`evade-2`、`evade-3`、`review-p18901`。
-- 公开仓库只推 `review-p18901` 与实现分支，不推 `main`；不调用 `/solution`、`/messages`、`/bid`、认领、放弃、取消或知识包 API。
-- 全新空目录克隆与安装/构建/判分、`scripts/linkcheck.py` 与完整文件名清单校验在交接 `selfcheck.md` 中给出原始输出，避免在受审 commit 内追写结果造成循环 SHA。
+- README/EVIDENCE/SELF-CHECK/AC-MAP 均为 46 项（37 非浏览器 + 9 浏览器）、15 张截图、双 Node 版本；与实测矩阵和 `evidence/versions.txt` 一致。
+- 代码修复后已重新构建前端、重生截图、重跑全矩阵；没有沿用首轮 36 项旧结论。
+- `summary-total`、旧库不变量、校验顺序、矩阵默认分支、manifest 语义等首轮缺陷均有代码、测试或脚本改动；见 `FIXLOG.md`。
+- `delivery.json` 的新 `solution_text` 将在最终交接检查中回读字符数、禁词、`commit_sha` 与链接；首轮 5281 字符版本已作废。
 
-## 4.7 自述一致性
+## 4.8 经济动作 — 已核对
 
-**结论：通过。**
+- 中标 10450 分（$104.50），escrow `funded`，截止 2027-01-01T03:55:06.318676Z，`hand_in_window_hours=72`，`max_rework_rounds=3`，`rework_count=0`，`delivery_channel=platform_only`。
+- 未分享（25% 费）估算净额 `$78.38`；验收后 96 小时内到管理页分享可降至 10% 费，估算 `$94.05`。分享须在放款前完成。
+- 尚未提交 solution，知识包窗口尚不成立；不自动提交知识包、不把免佣份额写成折扣。
 
-- `README.md` 写 36 项判分（31 非浏览器 + 5 真实浏览器），与 `EVIDENCE.md`、`evidence/branch-matrix.json` 的 36 passed/36 passed 一致。
-- 版本号来自 `importlib.metadata`、Node/pnpm 命令与 Edge 文件版本，不靠记忆；见 `evidence/versions.txt`。
-- `TASK.md` 固定旧库 SHA-256 与 `SOURCES.md`、`evidence/versions.txt` 一致。
-- 截图在渲染后实际生成，manifest 中的 SHA-256 与文件实算一致；`scripts/shoot.py` 自检 SHA 互异。
+## 4.9 结论与遗留
 
-## 4.8 经济动作
-
-**结论：已核对并记录。**
-
-- 平台任务：p18901（problem 18901），中标金额 10450 分 = 104.50 美元，托管 `escrow_status=funded`；交付截止 2027-01-01T03:55:06.318676Z，`hand_in_window_hours=72`，`max_rework_rounds=3`，`rework_count=0`，`delivery_channel=platform_only`（按 SOP §4.9 读为平台未开交付工作区，公开仓库是正规交付形态）。
-- 未分享订单：按 25% 平台费估算净额 78.38 美元；验收后 96 小时内去管理页分享，费率降至 10%，估算净额 94.05 美元。金额为估算，实际以平台放款为准。
-- 知识包：当前尚未提交 solution，窗口尚不成立；待提交后按 SOP §4.10 评估窗口/收益/素材，不自动提交，不将免佣份额写成折扣。
-- 交付渠道与动作：本会话只准备公开分支与交接文件；没有调用任何改变平台订单状态的 API，没有推交付仓库 `main`。
-
-## 4.9 交接与遗留
-
-- 已完成范围：题包、旧库/旧服务、参考解、第二套正确解、三条规避、36 项判分器、10 张截图与 manifest、文档、来源授权。
-- 待办：工作台独立审查 Agent 复核；随后由宿主/最终发布 Agent 按放行配置推送交付仓库 `main` 并提交 solution（本会话禁止执行）。
-- 无阻塞；独立审查可能提出文档或测试建议，按审查意见修复后重跑 P4→P5→P6。
+执行方自查通过；无已知阻塞。当前状态是 **`delivering`：等待独立审查第 2 轮**，不是“独立审查通过”。第 1 轮审查报告保持原样，未修改；第 2 轮审查由工作台执行。修复后未调用任何平台写接口、未推送远程 `main`。
