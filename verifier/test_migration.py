@@ -7,6 +7,7 @@ from threading import Barrier
 from pathlib import Path
 
 import httpx
+import pytest
 
 from verifier.support import (
     LEGACY_DB,
@@ -320,3 +321,49 @@ def test_ac2_invalid_money_snapshot_is_rejected_without_any_write(tmp_path: Path
         assert count(server.db_path, "claim_events") == 29
         assert count(server.db_path, "migration_runs") == 1
         assert sqlite_one(server.db_path, "SELECT COUNT(*) AS n FROM claims WHERE id=2005")["n"] == 0
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["zero_total", "negative_total", "line_sum_mismatch", "missing_lines", "no_positive_lines"],
+)
+def test_ac2_legacy_totals_and_line_invariants_reject_without_writes(tmp_path: Path, case: str) -> None:
+    legacy = copy_legacy(tmp_path / f"{case}.db")
+    conn = sqlite3.connect(str(legacy))
+    try:
+        if case == "zero_total":
+            conn.execute("UPDATE claims SET amount_text='0.00' WHERE id=1007")
+            conn.execute("UPDATE claim_lines SET amount_text='10.00' WHERE id=12")
+            conn.execute("UPDATE claim_lines SET amount_text='-10.10' WHERE id=13")
+            conn.execute("UPDATE claim_lines SET amount_text='0.10' WHERE id=14")
+        elif case == "negative_total":
+            conn.execute("UPDATE claims SET amount_text='-10.00' WHERE id=1007")
+            conn.execute("UPDATE claim_lines SET amount_text='-3.00' WHERE id=12")
+            conn.execute("UPDATE claim_lines SET amount_text='-3.00' WHERE id=13")
+            conn.execute("UPDATE claim_lines SET amount_text='-4.00' WHERE id=14")
+        elif case == "line_sum_mismatch":
+            conn.execute("UPDATE claims SET amount_text='180.01' WHERE id=1007")
+        elif case == "missing_lines":
+            conn.execute("DELETE FROM claim_lines WHERE claim_id=1007")
+        elif case == "no_positive_lines":
+            conn.execute("UPDATE claims SET amount_text='10.00' WHERE id=1007")
+            conn.execute("UPDATE claim_lines SET amount_text='-5.00' WHERE id=12")
+            conn.execute("UPDATE claim_lines SET amount_text='-5.00' WHERE id=13")
+            conn.execute("DELETE FROM claim_lines WHERE id=14")
+        conn.commit()
+    finally:
+        conn.close()
+    with live_backend(legacy) as server:
+        response = migrate(server.base_url)
+        assert response.status_code == 422, (case, response.status_code, response.text)
+        error = response.json()["error"]
+        assert error["code"] == "migration_invalid", (case, error)
+        assert error["details"]["entity"] in {"claim", "line"}, (case, error)
+        assert count(server.db_path, "claims") == 0, case
+        assert count(server.db_path, "claim_lines") == 0, case
+        assert count(server.db_path, "claim_events") == 0, case
+        assert count(server.db_path, "budgets") == 0, case
+        assert count(server.db_path, "migration_runs") == 0, case
+        status = httpx.get(server.base_url + "/api/admin/migrations/legacy", timeout=20).json()
+        assert status["applied"] is False, case
+        assert status["total"] == {"claims": 0, "lines": 0, "events": 0, "budgets": 0}, case
