@@ -270,10 +270,13 @@ def test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow(browse
             )
             assert metrics["doc"] <= metrics["inner"] + 1, metrics
             assert metrics["body"] <= metrics["inner"] + 1, metrics
-            table_metrics = page.evaluate(
-                "() => { const el = document.querySelector('.table-scroll'); return el ? {client: el.clientWidth, scroll: el.scrollWidth} : null }"
+            has_scrollable_table = page.evaluate(
+                """() => Array.from(document.querySelectorAll('div, section, table')).some((el) => {
+                    const style = window.getComputedStyle(el);
+                    return el.scrollWidth > el.clientWidth + 1 && (style.overflowX === 'auto' || style.overflowX === 'scroll');
+                })"""
             )
-            assert table_metrics is not None and table_metrics["scroll"] > table_metrics["client"]
+            assert has_scrollable_table is True
             first_view = page.get_by_test_id("view-claim").first
             first_view.scroll_into_view_if_needed()
             first_view.click()
