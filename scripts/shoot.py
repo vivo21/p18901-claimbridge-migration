@@ -88,7 +88,7 @@ def main() -> int:
             page.get_by_label("搜索申请").fill("不存在的关键字")
             expect(page.get_by_text("没有符合条件的申请")).to_be_visible()
             expect(page.get_by_test_id("summary-count")).to_have_text("共 0 笔")
-            snap("03-filter-empty.png", "筛选空态：搜索无结果时显示空态、零汇总与重置入口。", {"empty_state": "没有符合条件的申请", "total": 0}, flag="fill search")
+            snap("03-filter-empty.png", "筛选空态：搜索无结果时显示空态、零汇总与重置入口。", {"empty_state": "没有符合条件的申请", "total": 0}, full_page=True, flag="fill search")
             page.get_by_role("button", name="重置筛选").first.click()
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
 
@@ -134,6 +134,7 @@ def main() -> int:
             expect(page.get_by_test_id("claim-drawer")).to_have_attribute("data-version", "3")
             expect(page.get_by_test_id("drawer-status")).to_have_text("已驳回")
             expect(page.get_by_test_id("approve-button")).to_have_count(0)
+            expect(page.get_by_test_id("toast")).to_have_count(0)
             page.locator(".drawer-body").evaluate("(el) => { el.scrollTop = el.scrollHeight }")
             snap("08-version-conflict.png", "版本冲突恢复：隐藏成功提示，显示重载提示，抽屉刷新为最新状态且隐藏审批区。", {"error": "数据已更新，请复核后重试", "status": "已驳回", "version": 3, "actions": 0, "toast": 0}, flag="external decision then stale approve")
 
