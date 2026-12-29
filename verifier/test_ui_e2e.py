@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import json
 import os
+import re
 from pathlib import Path
 
 import httpx
@@ -298,24 +300,21 @@ def test_ac5_loading_copy_is_visible_before_list_resolves(browser: Browser) -> N
         assert migrate(server.base_url).status_code == 200
         context, page = _new_page(browser)
         try:
-            page.add_init_script(
-                """
-                (() => {
-                  const originalFetch = window.fetch.bind(window);
-                  window.fetch = (...args) => {
-                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
-                    if (url.includes('/api/claims?')) {
-                      return new Promise((resolve) => window.setTimeout(() => resolve(originalFetch(...args)), 3000));
-                    }
-                    return originalFetch(...args);
-                  };
-                })();
-                """
+            cdp = context.new_cdp_session(page)
+            cdp.send("Network.enable")
+            cdp.send(
+                "Network.emulateNetworkConditions",
+                {
+                    "offline": False,
+                    "latency": 1500,
+                    "downloadThroughput": -1,
+                    "uploadThroughput": -1,
+                },
             )
             page.goto(server.base_url + "/", wait_until="domcontentloaded")
             expect(page.get_by_text("正在加载申请…")).to_be_visible()
             assert page.get_by_test_id("claim-row").count() == 0
-            expect(page.get_by_test_id("claim-row")).to_have_count(10, timeout=12000)
+            expect(page.get_by_test_id("claim-row")).to_have_count(10, timeout=15000)
         finally:
             context.close()
 
@@ -325,22 +324,16 @@ def test_ac5_load_failure_retry_recovers(browser: Browser) -> None:
         assert migrate(server.base_url).status_code == 200
         context, page = _new_page(browser)
         try:
-            page.add_init_script(
-                """
-                (() => {
-                  const originalFetch = window.fetch.bind(window);
-                  let failed = false;
-                  window.fetch = (...args) => {
-                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
-                    if (!failed && url.includes('/api/claims?')) {
-                      failed = true;
-                      return Promise.reject(new TypeError('verifier simulated list failure'));
-                    }
-                    return originalFetch(...args);
-                  };
-                })();
-                """
-            )
+            failed = {"done": False}
+
+            def fail_first_list_request(route) -> None:
+                if route.request.method == "GET" and not failed["done"]:
+                    failed["done"] = True
+                    route.abort("failed")
+                else:
+                    route.continue_()
+
+            page.route(re.compile(r".*/api/claims\?.*$"), fail_first_list_request)
             page.goto(server.base_url + "/", wait_until="domcontentloaded")
             expect(page.get_by_text("加载失败，请重试")).to_be_visible()
             expect(page.get_by_role("button", name="重试")).to_be_visible()
@@ -355,20 +348,11 @@ def test_ac5_migration_failure_shows_error_and_keeps_empty_state(browser: Browse
     with live_backend() as server:
         context, page = _new_page(browser)
         try:
-            page.add_init_script(
-                """
-                (() => {
-                  const originalFetch = window.fetch.bind(window);
-                  window.fetch = (...args) => {
-                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
-                    const method = args[1] && args[1].method ? args[1].method : 'GET';
-                    if (method === 'POST' && url.includes('/api/admin/migrations/legacy')) {
-                      return Promise.reject(new TypeError('verifier simulated migration failure'));
-                    }
-                    return originalFetch(...args);
-                  };
-                })();
-                """
+            page.route(
+                re.compile(r".*/api/admin/migrations/legacy$"),
+                lambda route: (
+                    route.abort("failed") if route.request.method == "POST" else route.continue_()
+                ),
             )
             page.goto(server.base_url + "/", wait_until="networkidle")
             expect(page.get_by_test_id("migration-status")).to_have_text("尚未导入旧库数据")
@@ -388,25 +372,29 @@ def test_ac5_all_fixed_error_codes_map_to_required_messages(browser: Browser) ->
         assert migrate(server.base_url).status_code == 200
         context, page = _new_page(browser)
         try:
-            page.add_init_script(
-                """
-                (() => {
-                  const originalFetch = window.fetch.bind(window);
-                  window.__nextDecisionError = null;
-                  window.fetch = (...args) => {
-                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
-                    if (url.includes('/decision') && window.__nextDecisionError) {
-                      const spec = window.__nextDecisionError;
-                      window.__nextDecisionError = null;
-                      return Promise.resolve(new Response(
-                        JSON.stringify({error: {code: spec.code, message: 'verifier simulated error', details: {}}}),
-                        {status: spec.status, headers: {'Content-Type': 'application/json'}}
-                      ));
-                    }
-                    return originalFetch(...args);
-                  };
-                })();
-                """
+            injected = {"code": "", "status": 500}
+
+            def fail_decision(route) -> None:
+                if route.request.method != "POST":
+                    route.continue_()
+                    return
+                route.fulfill(
+                    status=injected["status"],
+                    content_type="application/json",
+                    body=json.dumps(
+                        {
+                            "error": {
+                                "code": injected["code"],
+                                "message": "verifier simulated error",
+                                "details": {},
+                            }
+                        }
+                    ),
+                )
+
+            page.route(
+                re.compile(r".*/api/claims/\d+/decision$"),
+                fail_decision,
             )
             page.goto(server.base_url + "/", wait_until="networkidle")
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
@@ -423,10 +411,7 @@ def test_ac5_all_fixed_error_codes_map_to_required_messages(browser: Browser) ->
                 ("http_999", 500, "操作失败，请重试"),
             ]
             for code, status, message in cases:
-                page.evaluate(
-                    "({code, status}) => { window.__nextDecisionError = {code, status}; }",
-                    {"code": code, "status": status},
-                )
+                injected.update({"code": code, "status": status})
                 page.get_by_test_id("approve-button").click()
                 expect(page.get_by_test_id("action-error")).to_have_text(message)
             real = httpx.get(server.base_url + "/api/claims/1009", timeout=20).json()

@@ -85,7 +85,7 @@ $env:CLAIMBRIDGE_LEGACY_DB = "$((Get-Location).Path)\legacy\claimbridge.db"
 .\.venv\Scripts\python.exe verifier\run_verifier.py
 ```
 
-脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 9 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。
+脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 9 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。加载延迟、加载失败重试、迁移失败与错误码注入使用浏览器级网络延迟和 Playwright `page.route` 拦截，作用于 fetch、XHR 等传输实现，不依赖或替换 `window.fetch`。
 
 判分器共 46 项断言（37 项非浏览器 + 9 项真实浏览器 E2E；具体数字与原始输出见 `EVIDENCE.md`）：
 
