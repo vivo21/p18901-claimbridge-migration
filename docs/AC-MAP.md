@@ -14,11 +14,11 @@
 
 | 内部 AC | 验收点 | 测试名 / 证据 |
 |---|---|---|
-| AC1 | legacy 初始服务可启动，旧库数据可读；目标服务 health 与空库可启动 | `test_environment.py::test_ac1_*`、`test_api_contract.py::test_ac1_*` |
-| AC2 | 迁移保真、金额精确、可重复、并发只导入一次、增量只导入缺失行、冲突/无效快照原子回滚 | `test_migration.py::test_ac2_*` |
-| AC3 | 列表筛选/搜索/排序/分页/全量汇总、详情行与事件有序、旧读契约与 legacy 输出一致 | `test_api_contract.py::test_ac3_*`、`test_compat.py::test_ac3_*` |
+| AC1 | legacy 初始服务可启动，旧库数据可读；目标服务 health 与空库可启动 | `test_package.py::test_ac1_*`、`test_environment.py::test_ac1_*` |
+| AC2 | 迁移保真、金额精确、可重复、并发只导入一次、增量只导入缺失行、冲突/无效快照原子回滚 | `test_migration.py::test_ac2_*`、`test_regression.py`（重放与冲突回滚） |
+| AC3 | 列表筛选/搜索/排序/分页/全量汇总、详情行与事件有序、旧读契约与 legacy 输出一致 | `test_api_contract.py::test_ac3_*`、`test_regression.py::test_ac3_*` |
 | AC4 | 审批/驳回状态机、角色校验、幂等重放与冲突、乐观锁、并发预算不超支、事件与预算原子一致 | `test_decisions.py::test_ac4_*`、`test_regression.py::test_ac4_*` |
 | AC5 | 中文 React 工作台：迁移入口、筛选、空态/加载/错误、分页、详情抽屉、驳回校验、成功反馈、版本冲突重载、预算不足提示 | `test_ui_e2e.py::test_ac5_*`、`evidence/screenshots/manifest.json` |
-| AC6 | 独立克隆可构建/启动/判分，README 数字与实测一致，来源与许可证齐全 | `test_package.py::test_ac6_*`、`EVIDENCE.md`、`SOURCES.md` |
+| AC6 | 独立克隆可构建/启动/判分，README 数字与实测一致，来源与许可证齐全 | `test_package.py::test_ac6_package_documents_and_license_are_present`、`EVIDENCE.md`、`SOURCES.md`、`THIRD_PARTY_NOTICES.md` |
 
 > 设计原则：平台 AC 是题包的“交付物清单”，内部 AC 是题面给做题者的“合格线”。两者都在交付正文逐条点名。
