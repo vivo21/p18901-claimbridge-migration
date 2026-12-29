@@ -298,6 +298,8 @@ def _read_snapshot(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any
         if not isinstance(version, int) or isinstance(version, bool) or version < 1:
             raise ApiError(422, "migration_invalid", "旧库数据校验失败", {"entity": "claim", "id": row_id, "reason": "version 不合法"})
         total = _cents(row["amount_text"], "claim", row_id, False)
+        if total <= 0:
+            raise ApiError(422, "migration_invalid", "旧库数据校验失败", {"entity": "claim", "id": row_id, "reason": "申请合计必须大于 0"})
         created = _moment(row["created_at"], "claim", row_id, "created_at", True)
         submitted = _moment(row["submitted_at"], "claim", row_id, "submitted_at")
         decided = _moment(row["decided_at"], "claim", row_id, "decided_at")
@@ -345,7 +347,8 @@ def _read_snapshot(path: Path) -> tuple[list[dict[str, Any]], list[dict[str, Any
         by_claim.setdefault(line["claim_id"], []).append(line)
     for claim in claims:
         own = by_claim.get(claim["id"], [])
-        if not own or sum(line["amount_cents"] for line in own) != claim["total_cents"]:
+        line_total = sum(line["amount_cents"] for line in own)
+        if not own or line_total != claim["total_cents"] or line_total <= 0:
             raise ApiError(422, "migration_invalid", "旧库数据校验失败", {"entity": "claim", "id": claim["id"], "reason": "明细合计不一致"})
 
     events: list[dict[str, Any]] = []

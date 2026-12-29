@@ -503,7 +503,7 @@ export default function App() {
           </article>
           <article className="stat-tile">
             <span>报销总额</span>
-            <strong data-testid="summary-total">{formatMoney(stats.total_cents)}</strong>
+            <strong data-testid="summary-total">合计 {formatMoney(stats.total_cents)}</strong>
             <small>按当前筛选条件聚合</small>
           </article>
           <article className="stat-tile stat-budget">

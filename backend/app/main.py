@@ -224,6 +224,10 @@ def decide(
     if not idem_key or not KEY.fullmatch(idem_key):
         raise ApiError(422, "validation_error", "Idempotency-Key 不合法")
     note = body.note.strip()
+    if len(note) > 500:
+        raise ApiError(422, "validation_error", "审批意见最多 500 个字符")
+    if body.action == "reject" and not note:
+        raise ApiError(422, "note_required", "驳回时必须填写审批意见")
     with immediate() as conn:
         row = conn.execute("SELECT * FROM claims WHERE id=?", (claim_id,)).fetchone()
         if row is None:
@@ -239,10 +243,6 @@ def decide(
             raise ApiError(409, "version_conflict", "数据已更新，请重新加载后重试", {"current_version": claim_data["version"]})
         if claim_data["status"] != "submitted":
             raise ApiError(409, "invalid_transition", "该申请已处理", {"current_status": claim_data["status"]})
-        if len(note) > 500:
-            raise ApiError(422, "validation_error", "审批意见最多 500 个字符")
-        if body.action == "reject" and not note:
-            raise ApiError(422, "note_required", "驳回时必须填写审批意见")
         budget_data = None
         if body.action == "approve":
             budget_row = conn.execute(
