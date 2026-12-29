@@ -78,3 +78,9 @@ evade-3: 1 failed, 45 passed
 
 - **修改**：`scripts/shoot.py` 在打开 1008 后把 `.drawer-body` 滚到底部再拍 `04-detail-submitted.png`，caption 明确“滚动到操作区……通过/驳回按钮”；重新生成 manifest 与 SHA，并目视确认按钮可见。
 - **附加修复**：目视 `11-loading-state.png` 初版只显示到加载文案上方时，将其改为整页截图，重新生成 manifest/SHA；最终 15 张均逐张查看，caption 与画面一致。
+
+## 补充自检 — 浏览器失败注入绑定 `window.fetch`，合法 XHR 实现会被误判
+
+- **现象**：4 条 UI 测试用 `page.add_init_script` 替换 `window.fetch` 模拟加载延迟、加载失败、迁移失败与错误码。把参考解 `frontend/src/api.ts` 的 `request` 等价改为 `XMLHttpRequest`（业务逻辑与文案不变）后，旧测试为 `4 failed, 5 passed`，失败发生在请求根本没有被注入的断言上。规格只要求浏览器可操作，并未规定 fetch 或 XHR。
+- **修改**：加载态改用 CDP `Network.emulateNetworkConditions` 增加浏览器级延迟；加载失败重试、迁移失败与 8 组错误码改用 Playwright `page.route` 的 `abort` / `fulfill`。测试不再替换任何前端全局函数，对 fetch、XHR 或其他浏览器网络客户端等价生效。
+- **验证**：同一 XHR 变体修复后 `46 passed in 67.25s`；正常 fetch 参考解 `46 passed in 73.34s`；两者退出码均为 0。最终分支矩阵与公开匿名克隆复跑结果见交接 `selfcheck.md`。
