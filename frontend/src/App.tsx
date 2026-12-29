@@ -208,7 +208,7 @@ export default function App() {
       const code = codeOf(error)
       setToast(null)
       setActionError(errorMessage(code))
-      if (code === 'version_conflict' || code === 'invalid_transition' || code === 'not_found') {
+      if (code === 'invalid_transition' || code === 'not_found') {
         setDetailTick((value) => value + 1)
         refreshData()
       }
