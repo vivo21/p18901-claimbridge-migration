@@ -15,9 +15,10 @@
 | `frontend/` | 目标 React + TypeScript + Vite 工作台；`main` 是初始骨架 |
 | `verifier/` | 独立 pytest + httpx + Playwright 判分器 |
 | `scripts/` | 隔离启动辅助、分支判分矩阵 `run_branch_matrix.py`、截图生成 `shoot.py` |
-| `evidence/` | 实测版本、分支矩阵 JSON、10 张截图与 `manifest.json`（均来自真实运行） |
+| `evidence/` | 实测版本、分支矩阵 JSON、15 张截图与 `manifest.json`（均来自真实运行） |
 | `EVIDENCE.md` | 环境实测、原始输出、分支判分账与已知取舍 |
 | `SELF-CHECK.md` | 执行方八道闸门自查报告 |
+| `FIXLOG.md` | 独立审查第 1 轮缺陷 → 修改 → 测试证据对应 |
 | `SOURCES.md` / `LICENSE` / `THIRD_PARTY_NOTICES.md` | 来源、合成数据声明、授权与第三方依赖 |
 
 ## 2. 分支模型
@@ -41,12 +42,12 @@
 Python 3.10.11
 FastAPI 0.115.14 / Uvicorn 0.35.0 / SQLAlchemy 2.0.41 / Pydantic 2.11.7
 pytest 8.4.1 / HTTPX 0.28.1 / Playwright(Python) 1.51.0
-Node.js 24.22.3 / pnpm 11.28.5
+Node.js v24.22.3（执行 bundle 路径）/ v24.12.0（独立复核与最终矩阵）/ pnpm 11.28.5
 React 18.3.1 / React DOM 18.3.1 / Vite 5.4.14 / TypeScript 5.7.2
 Chromium 或 Microsoft Edge（E2E 使用无头浏览器）
 ```
 
-Python 3.10–3.12、Node.js 20+ 均可运行；需要 Python 的 `venv`、可用的 pnpm（或 npm）与 Chromium/Edge。判分器不依赖云服务、外部数据库或网络上的运行时资产。
+Python 3.10–3.12、Node.js 20+ 是声明兼容范围；本轮实际在两个 Node 版本上完成全量判分：`v24.12.0`（`D:\Strata\node\node.exe`，最终分支矩阵）与 `v24.22.3`（执行 bundle 中的 Node）。需要 Python 的 `venv`、可用的 pnpm（或 npm）与 Chromium/Edge。判分器不依赖云服务、外部数据库或网络上的运行时资产。
 
 ## 4. 安装、构建与启动
 
@@ -84,19 +85,27 @@ $env:CLAIMBRIDGE_LEGACY_DB = "$((Get-Location).Path)\legacy\claimbridge.db"
 .\.venv\Scripts\python.exe verifier\run_verifier.py
 ```
 
-脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 5 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。
+脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 9 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。
 
-判分器共 36 项断言（31 项非浏览器 + 5 项真实浏览器 E2E；具体数字与原始输出见 `EVIDENCE.md`）：
+判分器共 46 项断言（37 项非浏览器 + 9 项真实浏览器 E2E；具体数字与原始输出见 `EVIDENCE.md`）：
 
 - `verifier/test_package.py`：旧库冻结哈希、旧读契约黄金对象、来源与许可证文件、旧库无隐藏约束；
 - `verifier/test_environment.py`：空库启动、表/外键、同源前端资源、API 路由边界；
-- `verifier/test_migration.py`：保真、幂等、并发只导入一次、增量、冲突回滚、预算超限、非法金额；
+- `verifier/test_migration.py`：保真、幂等、并发只导入一次、增量、冲突回滚、预算超限、非法金额、零合计/负合计/明细合计不一致/缺明细/无正数明细的原子拒绝；
 - `verifier/test_api_contract.py`：筛选/搜索/排序/分页/汇总、详情、预算、旧读兼容逐条对照；
-- `verifier/test_decisions.py`：幂等重放、同键并发、不同键并发、预算竞争、身份与输入错误；
+- `verifier/test_decisions.py`：幂等重放、同键并发、不同键并发、预算竞争、身份与输入错误、备注/请求体校验先于申请查询与版本/状态检查；
 - `verifier/test_regression.py`：审批后同快照重放保留新状态、冲突不动新审批、失败请求无可见副作用；
-- `verifier/test_ui_e2e.py`：迁移入口、筛选分页空态、详情、驳回校验、审批成功、版本冲突重载、预算不足、移动视口。
+- `verifier/test_ui_e2e.py`：迁移入口、筛选分页空态、详情、驳回校验、审批成功、版本冲突重载、预算不足、移动视口、加载文案、加载失败重试、迁移失败提示、全部固定错误码映射。
 
 判分器不会导入候选人的 Python 模块：它只通过 HTTP 访问服务，并用独立 `sqlite3` 连接核对目标库事实；兼容接口同时与冻结旧服务的输出做 JSON 比较。期望值既有手算字面值，也有旧库独立枚举 oracle。
+
+### 5.1 分支判分矩阵
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_branch_matrix.py
+```
+
+默认依次验证远程存在的 `review-p18901`、`solution-ref`、`alt-ref`、`evade-1`、`evade-2`、`evade-3`。本地 `main` 只是 `review-p18901` 的同一提交指针；如果调用时传入 `main`，脚本会映射为 `review-p18901`。脚本要求干净工作树，逐分支构建前端并执行同一 `verifier`，输出 JSON 到 `evidence/branch-matrix.json`，最后恢复原分支。`review-p18901` 是预期失败基线，`solution-ref` / `alt-ref` 预期通过，三条规避分支预期定向失败；脚本对非预期结果返回非零。
 
 ## 6. 初始数据
 
