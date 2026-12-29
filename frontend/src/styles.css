@@ -1,0 +1,40 @@
+:root {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #17312f;
+  background: #f3efe6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+.shell {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 96px 28px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #a4621e;
+}
+
+h1 {
+  margin: 18px 0 22px;
+  font-size: clamp(32px, 5vw, 52px);
+  line-height: 1.25;
+  color: #1b3935;
+}
+
+.intro {
+  max-width: 620px;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #4b615c;
+}
