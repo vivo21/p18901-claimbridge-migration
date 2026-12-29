@@ -39,22 +39,29 @@ Node 20+ 是声明兼容范围；本轮实际验证 `v24.12.0` 与 `v24.22.3` �
 
 ## 2. 参考解最终判分
 
-最终判分器共 **46 项**（37 项非浏览器 + 9 项真实 Edge E2E）。在 `v24.22.3` 下直接运行 `python -m pytest -q verifier` 的完整输出：
+最终判分器共 **46 项**（37 项非浏览器 + 9 项真实 Edge E2E）。在公开匿名克隆的 `solution-ref` 上分别用两个 Node 真实二进制执行完整一命令判分。`v24.22.3` 的完整输出：
 
 ```text
 ..............................................                           [100%]
-46 passed in 70.82s (0:01:10)
+46 passed in 70.22s (0:01:10)
 ```
 
-在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON 摘录：
+`v24.12.0` 的完整输出：
 
 ```text
-review-p18901: 42 failed, 4 passed in 51.97s
-solution-ref: 46 passed in 66.20s (0:01:06)
-alt-ref: 46 passed in 63.04s (0:01:03)
-evade-1: 2 failed, 44 passed in 66.35s (0:01:06)
-evade-2: 2 failed, 44 passed in 67.14s (0:01:07)
-evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
+..............................................                           [100%]
+46 passed in 66.13s (0:01:06)
+```
+
+在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 467.89 秒）摘录：
+
+```text
+review-p18901: 42 failed, 4 passed in 67.17s (0:01:07)
+solution-ref: 46 passed in 76.24s (0:01:16)
+alt-ref: 46 passed in 75.31s (0:01:15)
+evade-1: 2 failed, 44 passed in 76.58s (0:01:16)
+evade-2: 2 failed, 44 passed in 74.00s (0:01:13)
+evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
 ```
 
 矩阵退出码 0；完整逐项失败清单与结构见 `evidence/branch-matrix.json`。矩阵默认基线是远程存在的 `review-p18901`，而不再依赖远程不存在的 `main`；传入 `main` 时会映射到 `review-p18901`。基线 4 个通过项仍为旧库/旧服务/旧表约束/LICENSE 等题目给定条件。

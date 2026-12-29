@@ -34,16 +34,16 @@
 
 ## 4.4 测试有效性（反向验证） — 通过
 
-- 参考解开发轮 `python -m pytest -q verifier`：`46 passed in 70.82s`。
-- 最终 `scripts/run_branch_matrix.py`（v24.12.0）原始摘要：
+- 参考解公开匿名克隆一命令判分：Node v24.12.0 `46 passed in 66.13s`，Node v24.22.3 `46 passed in 70.22s`，两者退出码均为 0。
+- 最终 `scripts/run_branch_matrix.py`（v24.12.0，总耗时 467.89 秒）原始摘要：
 
 ```text
-review-p18901: 42 failed, 4 passed in 51.97s
-solution-ref: 46 passed in 66.20s (0:01:06)
-alt-ref: 46 passed in 63.04s (0:01:03)
-evade-1: 2 failed, 44 passed in 66.35s (0:01:06)
-evade-2: 2 failed, 44 passed in 67.14s (0:01:07)
-evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
+review-p18901: 42 failed, 4 passed in 67.17s (0:01:07)
+solution-ref: 46 passed in 76.24s (0:01:16)
+alt-ref: 46 passed in 75.31s (0:01:15)
+evade-1: 2 failed, 44 passed in 76.58s (0:01:16)
+evade-2: 2 failed, 44 passed in 74.00s (0:01:13)
+evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
 ```
 
 - 基线 4 个通过项是冻结旧库/旧服务/旧表无隐藏约束/LICENSE；其余 42 项失败。
