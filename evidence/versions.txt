@@ -1,0 +1,20 @@
+--- python --version
+Python 3.10.11
+--- imported package versions
+fastapi==0.115.14
+starlette==0.46.2
+pydantic==2.11.7
+pydantic-core==2.33.2
+SQLAlchemy==2.0.41
+uvicorn==0.35.0
+httpx==0.28.1
+pytest==8.4.1
+playwright==1.51.0
+--- node --version
+v24.22.3
+--- pnpm --version
+11.28.5
+--- browser
+159.0.4402.78
+--- legacy db sha256
+466b8e262f1234ffa6f1b9c41ba8412aaa3e5a2bbc4e08fe91ba6813b7ca782b
