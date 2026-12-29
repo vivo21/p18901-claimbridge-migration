@@ -108,3 +108,9 @@ evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
 - 身份用 `X-Actor`/`X-Role` 模拟网关传入，未实现登录；目标库使用 SQLite WAL + `BEGIN IMMEDIATE`；TASK.md 已写明。
 - 独立审查第 1 轮结论为 fail，本轮修复后尚未获得第 2 轮独立审查结论；不把执行方自查写成“已通过独立审查”。
 - 公开仓库匿名克隆、链接门禁、逐附件字节比较和最终矩阵的公开复跑结果由交接 `selfcheck.md` 与最终发布流程记录；不改变本提交受审内容。
+
+## 7. 做题者初始 workspace 干净性
+
+- 干净初始 workspace 单独公开于 https://github.com/vivo21/p18901-claimbridge-workspace ，唯一分支 `workspace`，commit `a5fa341d7282c2d3aec0e7152b46d21f8c62c01f`。
+- 该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架，不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径。
+- 公开匿名克隆复验：`forbidden scan: none`；旧服务 `/legacy/claims` 200 且 `pagination.total=12`；目标骨架 `/api/health` 200 且 `schema_version=0`；前端 `pnpm install --frozen-lockfile` 与 `pnpm build` 退出码 0（Node v24.12.0）。
