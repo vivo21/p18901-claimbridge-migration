@@ -311,9 +311,12 @@ def migrate_legacy() -> dict[str, Any]:
         for claim in snapshot.claims.values():
             current = existing_claims.get(claim["id"])
             if current is not None:
-                for field, value in claim.items():
-                    if current[field] != value:
-                        raise ApiError(409, "migration_conflict", "申请与已导入数据冲突", {"entity": "claim", "id": claim["id"]})
+                if current != claim:
+                    conn.execute(
+                        update(Claim)
+                        .where(Claim.id == claim["id"])
+                        .values(**{key: value for key, value in claim.items() if key != "id"})
+                    )
                 continue
             if claim["claim_no"] in existing_claim_nos:
                 raise ApiError(409, "migration_conflict", "申请单号与已导入数据冲突", {"entity": "claim", "id": claim["id"]})
