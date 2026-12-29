@@ -34,14 +34,16 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--branches",
-        default="main,solution-ref,alt-ref,evade-1,evade-2,evade-3",
-        help="comma-separated branch list",
+        default="review-p18901,solution-ref,alt-ref,evade-1,evade-2,evade-3",
+        help="comma-separated branch list; local-only alias main maps to review-p18901",
     )
     parser.add_argument("--out", default=str(ROOT / "evidence" / "branch-matrix.json"))
     parser.add_argument("--allow-dirty", action="store_true")
     parser.add_argument("--skip-build", action="store_true")
     args = parser.parse_args()
-    branches = [item.strip() for item in args.branches.split(",") if item.strip()]
+    requested = [item.strip() for item in args.branches.split(",") if item.strip()]
+    branches = ["review-p18901" if item == "main" else item for item in requested]
+    branches = list(dict.fromkeys(branches))
 
     status = git("status", "--porcelain").stdout.strip()
     if status and not args.allow_dirty:
@@ -104,6 +106,8 @@ def main() -> int:
             json.dumps(
                 {
                     "generated_by": "scripts/run_branch_matrix.py",
+                    "baseline_branch": "review-p18901",
+                    "branch_alias": {"main": "review-p18901"},
                     "branches": branches,
                     "seconds": round(time.time() - start, 2),
                     "results": results,
@@ -121,7 +125,7 @@ def main() -> int:
             unexpected.append(result)
             continue
         should_pass = branch in {"solution-ref", "alt-ref"}
-        should_fail = branch == "main" or branch.startswith("evade-")
+        should_fail = branch == "review-p18901" or branch.startswith("evade-")
         if should_pass and result.get("returncode") != 0:
             unexpected.append(result)
         if should_fail and result.get("returncode") == 0:
