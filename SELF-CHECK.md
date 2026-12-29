@@ -50,6 +50,7 @@ evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
 - `evade-1` 仅失败 AC4 幂等重放/同键并发；`evade-2` 仅失败 AC2 增量冲突回滚/AC4 审批后冲突回滚；`evade-3` 仅失败 AC5 版本冲突重载。
 - 审查方自建 42 项边界脚本：修复前旧 `alt-ref` `passed=39 failed=3`（零合计 2 项 + note 顺序），修复后 `alt-ref` 与 `solution-ref` 均 `passed=42 failed=0`。
 - 手算字面值、旧服务 oracle、SQL 枚举见 `EVIDENCE.md`；测试不共享参考实现的错误快照。
+- 浏览器失败注入不绑定传输实现：旧版替换 `window.fetch`，合法 XHR 变体为 `4 failed, 5 passed`；改为 CDP 延迟 + Playwright `page.route` 后，XHR 变体 `46 passed in 67.25s`，正常 fetch 参考解 `46 passed in 73.34s`，退出码均为 0。
 
 ## 4.5 真实输入验证 — 范围内通过
 
