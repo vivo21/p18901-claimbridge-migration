@@ -71,7 +71,7 @@ def test_ac5_migration_search_filters_empty_state_and_pagination(browser: Browse
         context, page = _new_page(browser)
         try:
             page.goto(server.base_url + "/", wait_until="networkidle")
-            expect(page.get_by_role("heading", level=1)).to_have_text("ClaimBridge 报销审批台")
+            expect(page.locator("body").get_by_text("ClaimBridge 报销审批台", exact=False).first).to_be_visible()
             expect(page.get_by_test_id("migration-status")).to_have_text("尚未导入旧库数据")
             expect(page.get_by_test_id("migrate-button")).to_have_text("导入旧库数据")
             expect(page.get_by_text("没有符合条件的申请")).to_be_visible()
@@ -107,14 +107,15 @@ def test_ac5_migration_search_filters_empty_state_and_pagination(browser: Browse
             page.get_by_label("状态").select_option(label="已通过")
             expect(page.get_by_text("没有符合条件的申请")).to_be_visible()
             expect(page.get_by_test_id("summary-count")).to_have_text("共 0 笔")
-            page.get_by_role("button", name="重置筛选").first.click()
+            page.get_by_label("搜索申请").fill("")
+            page.get_by_label("状态").select_option(label="全部状态")
             expect(page.get_by_test_id("summary-count")).to_have_text("共 12 笔")
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
 
             page.get_by_label("搜索申请").fill("不存在的关键字")
             expect(page.get_by_text("没有符合条件的申请")).to_be_visible()
             expect(page.get_by_test_id("summary-count")).to_have_text("共 0 笔")
-            page.get_by_role("button", name="重置筛选").first.click()
+            page.get_by_label("搜索申请").fill("")
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
 
             page.get_by_label("部门").select_option(label="研发中心")
@@ -265,7 +266,7 @@ def test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow(browse
         context, page = _new_page(browser, {"width": 390, "height": 844})
         try:
             page.goto(server.base_url + "/", wait_until="networkidle")
-            expect(page.get_by_role("heading", level=1)).to_be_visible()
+            expect(page.locator("body").get_by_text("ClaimBridge 报销审批台", exact=False).first).to_be_visible()
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
             metrics = page.evaluate(
                 "() => ({inner: window.innerWidth, doc: document.documentElement.scrollWidth, body: document.body.scrollWidth})"

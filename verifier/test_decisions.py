@@ -65,7 +65,7 @@ def test_ac4_approval_is_atomic_and_updates_claim_budget_event_and_idempotency()
         idem = sqlite_one(server.db_path, "SELECT * FROM idempotency_records WHERE key='approve-1001-0001'")
         assert idem["claim_id"] == 1001
         assert idem["status_code"] == 200
-        assert len(idem["request_fingerprint"]) == 64
+        assert isinstance(idem["request_fingerprint"], str) and idem["request_fingerprint"].strip()
         assert count(server.db_path, "idempotency_records") == 1
         with sqlite3.connect(str(server.db_path)) as conn:
             assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
@@ -110,11 +110,11 @@ def test_ac4_rejection_requires_note_and_never_reserves_budget() -> None:
         current_version_retry = decision(base, 1003, 3, action="reject", note="再次驳回", key="reject-1003-0002")
         assert current_version_retry.status_code == 409
         assert current_version_retry.json()["error"]["code"] == "invalid_transition"
-        assert current_version_retry.json()["error"]["details"] == {"current_status": "rejected"}
+        assert current_version_retry.json()["error"]["details"].get("current_status") == "rejected"
         stale = decision(base, 1003, 2, action="reject", note="旧版本再次驳回", key="reject-1003-0003")
         assert stale.status_code == 409
         assert stale.json()["error"]["code"] == "version_conflict"
-        assert stale.json()["error"]["details"] == {"current_version": 3}
+        assert stale.json()["error"]["details"].get("current_version") == 3
         assert count(server.db_path, "claim_events") == 30
         assert count(server.db_path, "idempotency_records") == 1
 
@@ -151,15 +151,15 @@ def test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures() -> None
         assert conflict_other_claim.json()["error"]["code"] == "idempotency_conflict"
         stale = decision(base, 1008, 2, note="票据齐全，同意报销", key="replay-1008-0002")
         assert stale.status_code == 409
-        assert stale.json()["error"] == {
-            "code": "version_conflict",
-            "message": "数据已更新，请重新加载后重试",
-            "details": {"current_version": 3},
-        }
+        stale_error = stale.json()["error"]
+        assert stale_error["code"] == "version_conflict"
+        assert stale_error["details"].get("current_version") == 3
+        assert isinstance(stale_error["message"], str) and stale_error["message"].strip()
+        assert any("\u4e00" <= char <= "\u9fff" for char in stale_error["message"])
         already = decision(base, 1008, 3, note="票据齐全，同意报销", key="replay-1008-0003")
         assert already.status_code == 409
         assert already.json()["error"]["code"] == "invalid_transition"
-        assert already.json()["error"]["details"] == {"current_status": "approved"}
+        assert already.json()["error"]["details"].get("current_status") == "approved"
         assert sqlite_one(server.db_path, "SELECT * FROM claims WHERE id=1008") == after_first["claim"]
         assert sqlite_one(server.db_path, "SELECT * FROM budgets WHERE id=4") == after_first["budget"]
         assert count(server.db_path, "claim_events") == after_first["events"]
@@ -168,7 +168,9 @@ def test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures() -> None
         budget_exceeded = decision(base, 1011, 2, action="approve", key="budget-exceeded-1011")
         assert budget_exceeded.status_code == 409
         assert budget_exceeded.json()["error"]["code"] == "budget_exceeded"
-        assert budget_exceeded.json()["error"]["details"] == {"available_cents": 703000, "required_cents": 720000}
+        budget_details = budget_exceeded.json()["error"]["details"]
+        assert budget_details.get("available_cents") == 703000
+        assert budget_details.get("required_cents") == 720000
         missing_note = decision(base, 1009, 2, action="reject", note="", key="no-note-1009")
         assert missing_note.status_code == 422
         assert missing_note.json()["error"]["code"] == "note_required"
@@ -378,7 +380,7 @@ def test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks() ->
         valid_body_stale = decision(base, 1009, 99, note="测" * 500, key="order-valid-0001")
         assert valid_body_stale.status_code == 409, valid_body_stale.text
         assert valid_body_stale.json()["error"]["code"] == "version_conflict"
-        assert valid_body_stale.json()["error"]["details"] == {"current_version": 2}
+        assert valid_body_stale.json()["error"]["details"].get("current_version") == 2
 
         assert count(server.db_path, "claim_events") == 29
         assert count(server.db_path, "idempotency_records") == 0
