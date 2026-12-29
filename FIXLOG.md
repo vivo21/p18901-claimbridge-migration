@@ -90,3 +90,15 @@ evade-3: 1 failed, 45 passed
 - **现象**：审查方 `review-tmp/current` 用合法变体验证。UI 变体省略 TASK 未要求的“重置筛选”按钮，旧 `test_ui_e2e.py` 在点击该按钮处失败（`1 failed, 8 deselected`）。后端变体把请求指纹从 SHA-256 改为 SHA-512（仍是规范化 JSON 的稳定指纹），并把 `version_conflict` 的中文 `message` 换成另一说明，旧判分器因 `request_fingerprint` 长度 64 与精确 message 断言失败（`2 failed, 6 passed`）。TASK 只要求计算请求指纹、`message` 为中文说明，并未规定哈希长度/算法或具体 message；也未要求重置按钮、`details` 精确字段集合或 `<h1>` 标签。
 - **修改**：`test_decisions.py` 只要求 `request_fingerprint` 为非空字符串、`message` 为非空中文说明，保留 code/details 中规格要求的键与值并允许额外字段；`test_migration.py`/`test_regression.py` 不再对未规定的 `migration_conflict` details 内容做精确断言，`migration_invalid` details 检查 `entity`、`reason` 与任一可定位键；`test_ui_e2e.py` 用清空搜索并把状态选回“全部状态”完成筛选复位，不再点击可选按钮；标题只检查可见固定文本，不要求 `<h1>`。
 - **验证**：执行方在独立临时克隆中合并合法变体（XHR 传输、SHA-512 请求指纹、另一中文错误 message、省略重置按钮），用修复后的最终判分器完整运行 `46 passed in 66.61s`；正常参考解在最终公开矩阵 `46 passed in 67.57s`，`alt-ref` `46 passed in 70.95s`；三条 evade 仍各按预期失败。
+
+## 第 2 轮审查 HIGH — note 超长 422 被强制要求统一 `validation_error`
+
+- **规格与复现**：`TASK.md:135` 明文允许 FastAPI 参数校验失败的 422 使用默认结构；`TASK.md:212` 只规定 note 最多 500 字符，仅 reject 空备注点名 `code=note_required`。审查方 `review-tmp/final/variant-note` 将 note 改为 Pydantic `Field(max_length=500)` + before-validator `strip()`，保留先于 claim/version/status 的校验顺序与 reject `note_required`；旧判分器在 3 处强制 `error.code == "validation_error"`，该变体运行旧 `test_decisions.py` 为 `2 failed, 6 passed in 9.64s`，实际响应为默认 `{"detail":[...]}`（`KeyError: 'error'`）。
+- **修改**：`verifier/test_decisions.py` 新增 `_assert_note_length_422`：只要求状态 422，并接受 FastAPI 默认 `detail` 或含非空 `error.code` 的统一对象；保留无写入、校验先于 claim/version/status 的断言与 reject 空备注 `note_required`。不改 TASK 的错误码约定，也不把 `validation_error` 当成 note 超长的硬性要求。
+- **验证**：同一 Pydantic 变体修复后 `8 passed in 9.62s`，完整 `46 passed in 70.28s`，退出码均为 0；最终公开矩阵 `solution-ref` 46 passed（70.22s）、`alt-ref` 46 passed（71.90s），Node v24.22.3 下分别为 67.61s 与 71.43s。
+
+## 第 2 轮审查 LOW — 干净 workspace 的 TASK 仍列出不存在的 `scripts/`
+
+- **规格与复现**：干净 workspace 仓库 `vivo21/p18901-claimbridge-workspace` @ `a5fa341` 的 `TASK.md:24` 写有 `scripts/`，但仓库 tracked 文件没有 scripts 目录。审查方据此记为 low 文档一致性缺陷。
+- **修改**：`build_clean_workspace.py` 删除该条目并把 `scripts/` 加入脱敏禁词检查；重新生成 `clean-workspace/TASK.md`，在独立 workspace 仓库提交 `63f19d1574ba0e2458375c80d5901feac8bd7830` 并推送。完整题包 TASK 保留 `scripts/`（完整题包确实包含 scripts）；候选可见 TASK 不再提及不存在的目录。
+- **验证**：匿名克隆新 workspace commit，`forbidden_scan_hits []`（含新增的 `scripts/` 规则）；`TASK.md` 中 `scripts/` 无匹配；旧服务 `pagination.total=12`、目标骨架 health `schema_version=0`、前端安装/构建退出码 0；真实 uvicorn 下 legacy `/legacy/claims` 200 且目标 `/api/claims` 501。
