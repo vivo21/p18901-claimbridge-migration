@@ -43,14 +43,14 @@ Node 20+ 是声明兼容范围；本轮实际验证 `v24.12.0` 与 `v24.22.3` �
 
 ```text
 ..............................................                           [100%]
-46 passed in 70.22s (0:01:10)
+46 passed in 70.34s (0:01:10)
 ```
 
 `v24.12.0` 的完整输出：
 
 ```text
 ..............................................                           [100%]
-46 passed in 66.13s (0:01:06)
+46 passed in 75.31s (0:01:15)
 ```
 
 在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 467.89 秒）摘录：
@@ -86,7 +86,7 @@ evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
 - **独立 oracle**：旧库 SQL 逐表枚举 + `Decimal` 计算与目标库逐字段比对；旧服务与目标 `/legacy/claims` 输出逐字段 JSON 相等。
 - **边界覆盖**：除既有 36 项范围外，新增零/负合计、明细合计不一致、缺明细、无正数明细、超长备注+过期版本、超长备注+不存在申请、加载延迟/失败/重试、迁移失败、8 组错误码映射。
 - **反向验证**：基线 42F/4P；evade-1 2F/44P；evade-2 2F/44P；evade-3 1F/45P；两套正确实现各 46/46。旧 `alt-ref`（审查方提供）在本轮修复前运行审查方 `own_edge_tests.py` 为 `passed=39 failed=3`，其中两项是零合计接受并写入 12 笔/1 次 migration；修复后 `alt-ref` 与 `solution-ref` 运行同一 42 项脚本均为 `passed=42 failed=0`。
-- **传输实现无关性**：4 条 UI 错误注入测试此前替换 `window.fetch`，把 `frontend/src/api.ts` 的 `request` 等价改成 `XMLHttpRequest` 的合法变体因此出现 `4 failed, 5 passed`。现已改为 CDP 浏览器级延迟与 Playwright `page.route` 拦截；同一 XHR 变体 `46 passed in 67.25s`，正常 fetch 参考解 `46 passed in 73.34s`，退出码均为 0。修复前后原始输出记录在交接 `evidence_xhr_before.txt`、`evidence_xhr_full_fixed_raw.txt` 与 `evidence_r2_fetch_full_raw.txt`。
+- **传输实现无关性**：4 条 UI 错误注入测试此前替换 `window.fetch`，把 `frontend/src/api.ts` 的 `request` 等价改成 `XMLHttpRequest` 的合法变体因此出现 `4 failed, 5 passed`。现已改为 CDP 浏览器级延迟与 Playwright `page.route` 拦截；同一 XHR 变体 `46 passed in 67.43s`，正常 fetch 参考解 `46 passed in 73.76s`，退出码均为 0。修复前后原始输出记录在交接 `evidence_xhr_before.txt`、`evidence_xhr_full_fixed_raw.txt` 与 `evidence_r2_fetch_full_raw.txt`。
 
 ## 5. 截图与证据覆盖
 
