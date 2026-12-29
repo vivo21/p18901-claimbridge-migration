@@ -18,7 +18,7 @@
 | AC2 | 迁移保真、金额精确、可重复、并发只导入一次、增量只导入缺失行、冲突/无效快照原子回滚；零合计、负合计、明细合计不一致、缺明细、无正数明细均 422 且无写入 | `test_migration.py::test_ac2_*`（含 `test_ac2_legacy_totals_and_line_invariants_reject_without_writes`）、`test_regression.py`（重放与冲突回滚） |
 | AC3 | 列表筛选/搜索/排序/分页/全量汇总、详情行与事件有序、旧读契约与 legacy 输出一致 | `test_api_contract.py::test_ac3_*`、`test_regression.py::test_ac3_*` |
 | AC4 | 审批/驳回状态机、角色校验、幂等重放与冲突、乐观锁、并发预算不超支、事件与预算原子一致；备注/请求体校验先于申请查询与版本/状态检查 | `test_decisions.py::test_ac4_*`（含 `test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks`）、`test_regression.py::test_ac4_*` |
-| AC5 | 中文 React 工作台：迁移入口、筛选、加载态、加载失败重试、迁移失败、空态、分页、详情抽屉、驳回校验、成功反馈、版本冲突重载、预算不足提示、全部固定错误码映射 | `test_ui_e2e.py::test_ac5_*`、`evidence/screenshots/manifest.json`（15 张图、DOM 实测断言） |
+| AC5 | 中文 React 工作台：迁移入口、筛选、加载态、加载失败重试、迁移失败、空态、分页、详情抽屉、驳回校验、成功反馈、版本冲突重载、预算不足提示、全部固定错误码映射 | `test_ui_e2e.py::test_ac5_*`（加载/失败注入使用 CDP 与 `page.route`，不绑定 fetch/XHR）、`evidence/screenshots/manifest.json`（15 张图、DOM 实测断言） |
 | AC6 | 独立克隆可构建/启动/判分，README 数字与实测一致，来源与许可证齐全 | `test_package.py::test_ac6_package_documents_and_license_are_present`、`EVIDENCE.md`、`SOURCES.md`、`THIRD_PARTY_NOTICES.md` |
 
 > 设计原则：平台 AC 是题包的“交付物清单”，内部 AC 是题面给做题者的“合格线”。两者都在交付正文逐条点名。当前为第一轮独立审查后的修订版，修订记录见 `FIXLOG.md`。
