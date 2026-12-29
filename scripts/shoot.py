@@ -353,6 +353,7 @@ def main() -> int:
                     ("claim-row count", cnt(loading_page, "claim-row"), "0"),
                     ("empty-state count", str(loading_page.get_by_text("没有符合条件的申请").count()), "0"),
                 ],
+                full_page=True,
             )
             loading_context.close()
 
