@@ -61,6 +61,7 @@ evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
 
 - 修复轮提交前已核对工作树只含预期变更；远程不存在 `main`，只推 `review-p18901`、`solution-ref`、`alt-ref`、`evade-1..3`。
 - 最终公开仓库匿名克隆、GitHub raw/blob 逐字节校验、`scripts/linkcheck.py`、`validateDeliveryFile` 与公开矩阵复跑结果记录在交接 `selfcheck.md`；不在受审 commit 内追写结果以避免循环 SHA。
+- 做题者初始 workspace 使用独立干净仓库 `vivo21/p18901-claimbridge-workspace`（唯一分支 `workspace`，commit `a5fa341d7282c2d3aec0e7152b46d21f8c62c01f`），不含参考解、答案分支、verifier、证据或本机路径；审查/交付包 `review-p18901` 保留完整题包与证据，二者分离。匿名克隆后旧服务 12 笔、目标骨架 health、前端构建均实测通过。
 - 仓库无 `.venv`、`node_modules`、`dist`、临时数据库、个人数据或凭证；`gitattributes` 为 `* -text`。
 
 ## 4.7 自述一致性 — 通过
