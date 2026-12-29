@@ -398,6 +398,7 @@ export default function App() {
     setDetail(null)
     setActionError(null)
     setPendingAction(null)
+    setToast(null)
     setDetailTick((value) => value + 1)
   }
 
@@ -412,6 +413,7 @@ export default function App() {
     if (migrating) return
     setMigrating(true)
     setMigrationError(null)
+    setToast(null)
     try {
       await submitMigration()
       say('已导入旧库数据')
@@ -427,6 +429,7 @@ export default function App() {
   const decide = async (chosen: Action, note: string) => {
     if (drawerId === null || detail === null || pendingAction !== null) return
     setActionError(null)
+    setToast(null)
     if (chosen === 'reject' && !note.trim()) {
       setActionError('驳回时必须填写审批意见')
       return
@@ -440,6 +443,7 @@ export default function App() {
       refreshAll()
     } catch (error: unknown) {
       const code = errCode(error)
+      setToast(null)
       setActionError(errorMessage(code))
       if (code === 'version_conflict' || code === 'invalid_transition' || code === 'not_found') {
         setDetailTick((value) => value + 1)
