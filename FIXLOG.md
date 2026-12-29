@@ -83,4 +83,4 @@ evade-3: 1 failed, 45 passed
 
 - **现象**：4 条 UI 测试用 `page.add_init_script` 替换 `window.fetch` 模拟加载延迟、加载失败、迁移失败与错误码。把参考解 `frontend/src/api.ts` 的 `request` 等价改为 `XMLHttpRequest`（业务逻辑与文案不变）后，旧测试为 `4 failed, 5 passed`，失败发生在请求根本没有被注入的断言上。规格只要求浏览器可操作，并未规定 fetch 或 XHR。
 - **修改**：加载态改用 CDP `Network.emulateNetworkConditions` 增加浏览器级延迟；加载失败重试、迁移失败与 8 组错误码改用 Playwright `page.route` 的 `abort` / `fulfill`。测试不再替换任何前端全局函数，对 fetch、XHR 或其他浏览器网络客户端等价生效。
-- **验证**：同一 XHR 变体修复后 `46 passed in 67.25s`；正常 fetch 参考解 `46 passed in 73.34s`；两者退出码均为 0。最终分支矩阵与公开匿名克隆复跑结果见交接 `selfcheck.md`。
+- **验证**：同一 XHR 变体修复后 `46 passed in 67.43s`；正常 fetch 参考解 `46 passed in 73.76s`；两者退出码均为 0。最终分支矩阵与公开匿名克隆复跑结果见交接 `selfcheck.md`。
