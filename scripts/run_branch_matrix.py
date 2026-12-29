@@ -114,12 +114,19 @@ def main() -> int:
             encoding="utf-8",
         )
         print(f"[matrix] restored branch={original}; wrote {out_path}", flush=True)
-    unexpected = [
-        result
-        for result in results
-        if result.get("branch") != "main" and result.get("returncode") != 0
-    ]
-    return 1 if unexpected or any("error" in result for result in results) else 0
+    unexpected = []
+    for result in results:
+        branch = result.get("branch", "")
+        if "error" in result:
+            unexpected.append(result)
+            continue
+        should_pass = branch in {"solution-ref", "alt-ref"}
+        should_fail = branch == "main" or branch.startswith("evade-")
+        if should_pass and result.get("returncode") != 0:
+            unexpected.append(result)
+        if should_fail and result.get("returncode") == 0:
+            unexpected.append(result)
+    return 1 if unexpected else 0
 
 
 if __name__ == "__main__":
