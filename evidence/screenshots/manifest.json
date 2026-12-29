@@ -1,0 +1,183 @@
+{
+  "generated_by": "scripts/shoot.py",
+  "reference_branch": "solution-ref",
+  "screenshots": [
+    {
+      "file": "01-migration-pending.png",
+      "caption": "主视图初始态：旧库尚未导入，迁移按钮可见，列表空态。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "migration_status": "尚未导入旧库数据",
+        "rows": 0
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": false,
+      "sha256": "a2ec4846673f28bf404ded13e4b628e5148999f6b78f9a4a1a3e248d712a5dd5",
+      "bytes": 416294
+    },
+    {
+      "file": "02-main-list.png",
+      "caption": "主视图默认态：迁移完成后的 12 笔申请，10 条/页，汇总卡与第一页表格。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "migration_status": "旧库数据已导入",
+        "rows": 10,
+        "total": 12,
+        "sum": "¥23,302.50",
+        "page": "第 1 / 2 页"
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "13334a08b9e3f085abf5e578cf01112755098eb3d1dbee1f8ae890b866f6df7a",
+      "bytes": 529061
+    },
+    {
+      "file": "03-filter-empty.png",
+      "caption": "筛选空态：搜索无结果时显示空态、零汇总与重置入口。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "empty_state": "没有符合条件的申请",
+        "total": 0
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "cc1bcbe4a9dae05bb83690321259ea3ed132cdfc0e6794eb0992555e6f152e47",
+      "bytes": 408010
+    },
+    {
+      "file": "04-detail-submitted.png",
+      "caption": "详情抽屉：待审批申请的金额、明细、审批轨迹与操作区。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "claim_no": "CB-2026-0008",
+        "status": "待审批",
+        "lines": 2,
+        "events": 2
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "bcdb062a471411932d8fc7add657ddc065ec8777d934a72c434ee6a9d8f19d66",
+      "bytes": 223875
+    },
+    {
+      "file": "05-reject-validation.png",
+      "caption": "驳回空意见：抽屉内联错误提示，申请仍为待审批。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "error": "驳回时必须填写审批意见",
+        "status": "待审批",
+        "version": 2
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "91717f12435d7df7c6c959a93003c0c29d6de5f7889cc617c8a894ac153ab499",
+      "bytes": 210713
+    },
+    {
+      "file": "06-reject-success.png",
+      "caption": "驳回成功：成功提示、状态变更、版本递增且审批区消失。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "status": "已驳回",
+        "version": 3,
+        "actions": 0,
+        "toast": "已驳回"
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "1bf073eaa4e3249e26d062d2413659186d8cf00173cff8c6cbe8e81a8f0a6ae4",
+      "bytes": 219956
+    },
+    {
+      "file": "07-approve-success.png",
+      "caption": "审批通过：成功提示、版本更新、新审批事件出现在时间线。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "status": "已通过",
+        "version": 3,
+        "events": 3,
+        "toast": "已通过"
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "ac13786659f4208c5560951fe8b3e33b5f3252bbf7775308140caeec7283fb5e",
+      "bytes": 223456
+    },
+    {
+      "file": "08-version-conflict.png",
+      "caption": "版本冲突恢复：隐藏成功提示，显示重载提示，抽屉刷新为最新状态且隐藏审批区。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "error": "数据已更新，请复核后重试",
+        "status": "已驳回",
+        "version": 3,
+        "actions": 0,
+        "toast": 0
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "431d46fb962227707c6100f6127f356317dd6e5faf903779d92f030bb4693438",
+      "bytes": 219564
+    },
+    {
+      "file": "09-budget-exceeded.png",
+      "caption": "预算不足：部门预算错误内联显示，申请保持待审批且操作区保留。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "assertions": {
+        "error": "部门预算不足，无法通过",
+        "status": "待审批",
+        "version": 2,
+        "actions": "visible"
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "146a3eca80ec06461f140e8f884b6640662e085d6c84f40c8153451de5d2028d",
+      "bytes": 209767
+    },
+    {
+      "file": "10-mobile-main.png",
+      "caption": "移动视口主视图：390×844 下页面无横向溢出，表格位于横向滚动容器。",
+      "viewport": [
+        390,
+        844
+      ],
+      "assertions": {
+        "rows": 10,
+        "document_scroll_width": 390,
+        "inner_width": 390
+      },
+      "assertions_ok": true,
+      "tap_expect_ok": false,
+      "sha256": "663294b17b3414f48a0d8405c368c9321230e60b4a5ada2166127e5fde8338d9",
+      "bytes": 314076
+    }
+  ],
+  "all_sha256_unique": true
+}
