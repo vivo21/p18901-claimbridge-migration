@@ -12,13 +12,13 @@
     "evade-2",
     "evade-3"
   ],
-  "seconds": 467.89,
+  "seconds": 438.31,
   "results": [
     {
       "branch": "review-p18901",
       "build": "ok",
       "returncode": 1,
-      "summary": "42 failed, 4 passed in 67.17s (0:01:07)",
+      "summary": "42 failed, 4 passed in 57.15s",
       "failed": [
         "verifier/test_api_contract.py::test_ac3_default_list_is_deterministic_with_null_submission_last",
         "verifier/test_api_contract.py::test_ac3_filters_search_summary_and_combined_predicates_are_literal",
@@ -63,55 +63,55 @@
         "verifier/test_ui_e2e.py::test_ac5_migration_failure_shows_error_and_keeps_empty_state",
         "verifier/test_ui_e2e.py::test_ac5_all_fixed_error_codes_map_to_required_messages"
       ],
-      "seconds": 72.45
+      "seconds": 61.61
     },
     {
       "branch": "solution-ref",
       "build": "ok",
       "returncode": 0,
-      "summary": "46 passed in 76.24s (0:01:16)",
+      "summary": "46 passed in 67.57s (0:01:07)",
       "failed": [],
-      "seconds": 80.06
+      "seconds": 70.9
     },
     {
       "branch": "alt-ref",
       "build": "ok",
       "returncode": 0,
-      "summary": "46 passed in 75.31s (0:01:15)",
+      "summary": "46 passed in 70.95s (0:01:10)",
       "failed": [],
-      "seconds": 79.04
+      "seconds": 73.83
     },
     {
       "branch": "evade-1",
       "build": "ok",
       "returncode": 1,
-      "summary": "2 failed, 44 passed in 76.58s (0:01:16)",
+      "summary": "2 failed, 44 passed in 78.74s (0:01:18)",
       "failed": [
         "verifier/test_decisions.py::test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures",
         "verifier/test_decisions.py::test_ac4_concurrent_same_key_retries_once_and_replays_identical_response"
       ],
-      "seconds": 81.1
+      "seconds": 81.73
     },
     {
       "branch": "evade-2",
       "build": "ok",
       "returncode": 1,
-      "summary": "2 failed, 44 passed in 74.00s (0:01:13)",
+      "summary": "2 failed, 44 passed in 69.72s (0:01:09)",
       "failed": [
         "verifier/test_migration.py::test_ac2_incremental_snapshot_adds_only_missing_rows_and_conflict_rolls_back",
         "verifier/test_regression.py::test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit"
       ],
-      "seconds": 77.73
+      "seconds": 73.03
     },
     {
       "branch": "evade-3",
       "build": "ok",
       "returncode": 1,
-      "summary": "1 failed, 45 passed in 73.01s (0:01:13)",
+      "summary": "1 failed, 45 passed in 73.40s (0:01:13)",
       "failed": [
         "verifier/test_ui_e2e.py::test_ac5_version_conflict_shows_error_reloads_and_hides_actions"
       ],
-      "seconds": 76.97
+      "seconds": 76.8
     }
   ]
 }
