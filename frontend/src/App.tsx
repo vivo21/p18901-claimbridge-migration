@@ -293,7 +293,7 @@ export default function App() {
             <div>
               <span className="summary-label">报销总额</span>
               <strong className="summary-value summary-amount" data-testid="summary-total">
-                {formatMoney(summary.total_cents)}
+                合计 {formatMoney(summary.total_cents)}
               </strong>
             </div>
             <div className="summary-icon" aria-hidden="true">

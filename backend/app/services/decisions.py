@@ -57,6 +57,10 @@ def decide(
     actor_value, _ = _validate_headers(actor, role, idempotency_key)
     key_value = idempotency_key or ""
     note = body.note.strip()
+    if len(note) > 500:
+        raise ApiError(422, "validation_error", "审批意见最多 500 个字符")
+    if body.action == "reject" and not note:
+        raise ApiError(422, "note_required", "驳回时必须填写审批意见")
 
     with write_transaction() as conn:
         claim = conn.execute(select(Claim.__table__).where(Claim.id == claim_id)).mappings().one_or_none()
@@ -88,11 +92,6 @@ def decide(
                 "该申请已处理",
                 {"current_status": claim["status"]},
             )
-        if len(note) > 500:
-            raise ApiError(422, "validation_error", "审批意见最多 500 个字符")
-        if body.action == "reject" and not note:
-            raise ApiError(422, "note_required", "驳回时必须填写审批意见")
-
         budget = None
         if body.action == "approve":
             budget = (
