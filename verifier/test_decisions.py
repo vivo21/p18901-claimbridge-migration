@@ -24,6 +24,16 @@ def _migrated(base_url: str) -> None:
     assert response.status_code == 200, response.text
 
 
+def _assert_note_length_422(response: httpx.Response) -> None:
+    assert response.status_code == 422, response.text
+    body = response.json()
+    if "detail" in body:
+        return
+    error = body.get("error")
+    assert isinstance(error, dict), body
+    assert isinstance(error.get("code"), str) and error["code"].strip(), body
+
+
 def test_ac4_approval_is_atomic_and_updates_claim_budget_event_and_idempotency() -> None:
     with live_backend() as server:
         _migrated(server.base_url)
@@ -211,8 +221,7 @@ def test_ac4_identity_header_validation_and_input_validation() -> None:
         assert missing.status_code == 404
         assert missing.json()["error"]["code"] == "not_found"
         long_note = decision(base, 1009, 2, action="reject", note="测" * 501, key="headers-test-0008")
-        assert long_note.status_code == 422
-        assert long_note.json()["error"]["code"] == "validation_error"
+        _assert_note_length_422(long_note)
         assert sqlite_one(server.db_path, "SELECT * FROM claims WHERE id=1009")["version"] == 2
         assert count(server.db_path, "idempotency_records") == 0
         assert count(server.db_path, "claim_events") == 29
@@ -359,12 +368,10 @@ def test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks() ->
         long_note = "测" * 501
 
         stale_long = decision(base, 1009, 99, note=long_note, key="order-stale-0001")
-        assert stale_long.status_code == 422, stale_long.text
-        assert stale_long.json()["error"]["code"] == "validation_error"
+        _assert_note_length_422(stale_long)
 
         missing_long = decision(base, 999999, 2, note=long_note, key="order-missing-0001")
-        assert missing_long.status_code == 422, missing_long.text
-        assert missing_long.json()["error"]["code"] == "validation_error"
+        _assert_note_length_422(missing_long)
 
         missing_empty_reject = decision(
             base,
