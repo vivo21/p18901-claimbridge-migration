@@ -85,7 +85,7 @@ $env:CLAIMBRIDGE_LEGACY_DB = "$((Get-Location).Path)\legacy\claimbridge.db"
 .\.venv\Scripts\python.exe verifier\run_verifier.py
 ```
 
-脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 9 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。加载延迟、加载失败重试、迁移失败与错误码注入使用浏览器级网络延迟和 Playwright `page.route` 拦截，作用于 fetch、XHR 等传输实现，不依赖或替换 `window.fetch`。E2E 只依赖 TASK 明文定义的 `data-testid`、aria-label、固定文案和交互；测试不使用可选“重置筛选”按钮，不限定请求指纹长度或算法，不要求错误 `message` 的特定措辞，也不要求标题使用 `<h1>`。
+脚本会调用 pnpm/npm 安装并构建前端，启动真实 FastAPI 子进程，用 httpx 与独立 SQLite oracle 核对迁移/接口/并发，再启动无头浏览器执行 9 条 E2E。`--skip-frontend-build` 复用已构建的 `frontend/dist`；`--browser` 指定 Chromium/Edge 可执行文件；`CLAIMBRIDGE_NODE` 与 `CLAIMBRIDGE_PNPM_SCRIPT` 可指向不在 PATH 中的 Node 与 pnpm 脚本。加载延迟、加载失败重试、迁移失败与错误码注入使用浏览器级网络延迟和 Playwright `page.route` 拦截，作用于 fetch、XHR 等传输实现，不依赖或替换 `window.fetch`。E2E 只依赖 TASK 明文定义的 `data-testid`、aria-label、固定文案和交互；测试不使用可选“重置筛选”按钮，不限定请求指纹长度或算法，不要求错误 `message` 的特定措辞，也不要求标题使用 `<h1>`。note 超过 500 字符的 422 接受 FastAPI 默认结构或统一错误对象；reject 空备注仍必须返回 `note_required`。
 
 判分器共 46 项断言（37 项非浏览器 + 9 项真实浏览器 E2E；具体数字与原始输出见 `EVIDENCE.md`）：
 
@@ -117,4 +117,4 @@ $env:CLAIMBRIDGE_LEGACY_DB = "$((Get-Location).Path)\legacy\claimbridge.db"
 
 ## 8. 做题者初始 workspace（干净仓库）
 
-做题者可见的干净初始 workspace 单独托管在 https://github.com/vivo21/p18901-claimbridge-workspace （唯一分支 `workspace`，commit `a5fa341d7282c2d3aec0e7152b46d21f8c62c01f`）。该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架；不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径。公开匿名克隆复验：旧服务 `/legacy/claims` 返回 12 笔，目标骨架 `/api/health` 返回 `{"status":"ok","schema_version":0}`，前端构建退出码 0。
+做题者可见的干净初始 workspace 单独托管在 https://github.com/vivo21/p18901-claimbridge-workspace （唯一分支 `workspace`，commit `63f19d1574ba0e2458375c80d5901feac8bd7830`）。该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架；不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径；`TASK.md` 已删除不存在的 `scripts/` 条目。公开匿名克隆复验：旧服务 `/legacy/claims` 返回 12 笔，目标骨架 `/api/health` 返回 `{"status":"ok","schema_version":0}`，前端构建退出码 0。
