@@ -13,8 +13,9 @@
 | `legacy/` | 冻结旧库 `claimbridge.db`、确定性生成脚本 `seed.py`、可独立运行的旧服务 `server.py` |
 | `backend/` | 目标 FastAPI 服务；`main` 是初始骨架，参考解在 `solution-ref` |
 | `frontend/` | 目标 React + TypeScript + Vite 工作台；`main` 是初始骨架 |
-| `verifier/` | 独立 pytest + httpx + Playwright 判分器与分支矩阵脚本入口 |
-| `evidence/` | 实测版本、截图与 `manifest.json`（在参考解分支生成） |
+| `verifier/` | 独立 pytest + httpx + Playwright 判分器 |
+| `scripts/` | 隔离启动辅助、分支判分矩阵 `run_branch_matrix.py`、截图生成 `shoot.py` |
+| `evidence/` | 实测版本、分支矩阵 JSON、10 张截图与 `manifest.json`（均来自真实运行） |
 | `EVIDENCE.md` | 环境实测、原始输出、分支判分账与已知取舍 |
 | `SELF-CHECK.md` | 执行方八道闸门自查报告 |
 | `SOURCES.md` / `LICENSE` / `THIRD_PARTY_NOTICES.md` | 来源、合成数据声明、授权与第三方依赖 |
