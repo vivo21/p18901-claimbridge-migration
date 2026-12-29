@@ -84,3 +84,9 @@ evade-3: 1 failed, 45 passed
 - **现象**：4 条 UI 测试用 `page.add_init_script` 替换 `window.fetch` 模拟加载延迟、加载失败、迁移失败与错误码。把参考解 `frontend/src/api.ts` 的 `request` 等价改为 `XMLHttpRequest`（业务逻辑与文案不变）后，旧测试为 `4 failed, 5 passed`，失败发生在请求根本没有被注入的断言上。规格只要求浏览器可操作，并未规定 fetch 或 XHR。
 - **修改**：加载态改用 CDP `Network.emulateNetworkConditions` 增加浏览器级延迟；加载失败重试、迁移失败与 8 组错误码改用 Playwright `page.route` 的 `abort` / `fulfill`。测试不再替换任何前端全局函数，对 fetch、XHR 或其他浏览器网络客户端等价生效。
 - **验证**：同一 XHR 变体修复后 `46 passed in 67.43s`；正常 fetch 参考解 `46 passed in 73.76s`；两者退出码均为 0。最终分支矩阵与公开匿名克隆复跑结果见交接 `selfcheck.md`。
+
+## 补充自检 2 — 判分器对规格外实现细节的硬编码
+
+- **现象**：审查方 `review-tmp/current` 用合法变体验证。UI 变体省略 TASK 未要求的“重置筛选”按钮，旧 `test_ui_e2e.py` 在点击该按钮处失败（`1 failed, 8 deselected`）。后端变体把请求指纹从 SHA-256 改为 SHA-512（仍是规范化 JSON 的稳定指纹），并把 `version_conflict` 的中文 `message` 换成另一说明，旧判分器因 `request_fingerprint` 长度 64 与精确 message 断言失败（`2 failed, 6 passed`）。TASK 只要求计算请求指纹、`message` 为中文说明，并未规定哈希长度/算法或具体 message；也未要求重置按钮、`details` 精确字段集合或 `<h1>` 标签。
+- **修改**：`test_decisions.py` 只要求 `request_fingerprint` 为非空字符串、`message` 为非空中文说明，保留 code/details 中规格要求的键与值并允许额外字段；`test_migration.py`/`test_regression.py` 不再对未规定的 `migration_conflict` details 内容做精确断言，`migration_invalid` details 检查 `entity`、`reason` 与任一可定位键；`test_ui_e2e.py` 用清空搜索并把状态选回“全部状态”完成筛选复位，不再点击可选按钮；标题只检查可见固定文本，不要求 `<h1>`。
+- **验证**：执行方在独立临时克隆中合并合法变体（XHR 传输、SHA-512 请求指纹、另一中文错误 message、省略重置按钮），用修复后的最终判分器完整运行 `46 passed in 66.61s`；正常参考解在最终公开矩阵 `46 passed in 67.57s`，`alt-ref` `46 passed in 70.95s`；三条 evade 仍各按预期失败。

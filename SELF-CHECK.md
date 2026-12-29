@@ -34,23 +34,24 @@
 
 ## 4.4 测试有效性（反向验证） — 通过
 
-- 参考解公开匿名克隆一命令判分：Node v24.12.0 `46 passed in 75.31s`，Node v24.22.3 `46 passed in 70.34s`，两者退出码均为 0。
-- 最终 `scripts/run_branch_matrix.py`（v24.12.0，总耗时 467.89 秒）原始摘要：
+- 参考解公开匿名克隆一命令判分：Node v24.12.0 `46 passed in 67.57s`，Node v24.22.3 `46 passed in 68.38s`；`alt-ref` 在 Node v24.22.3 为 `46 passed in 72.33s`，退出码均为 0。
+- 最终 `scripts/run_branch_matrix.py`（v24.12.0，总耗时 438.31 秒）原始摘要：
 
 ```text
-review-p18901: 42 failed, 4 passed in 67.17s (0:01:07)
-solution-ref: 46 passed in 76.24s (0:01:16)
-alt-ref: 46 passed in 75.31s (0:01:15)
-evade-1: 2 failed, 44 passed in 76.58s (0:01:16)
-evade-2: 2 failed, 44 passed in 74.00s (0:01:13)
-evade-3: 1 failed, 45 passed in 73.01s (0:01:13)
+review-p18901: 42 failed, 4 passed in 57.15s
+solution-ref: 46 passed in 67.57s (0:01:07)
+alt-ref: 46 passed in 70.95s (0:01:10)
+evade-1: 2 failed, 44 passed in 78.74s (0:01:18)
+evade-2: 2 failed, 44 passed in 69.72s (0:01:09)
+evade-3: 1 failed, 45 passed in 73.40s (0:01:13)
 ```
 
 - 基线 4 个通过项是冻结旧库/旧服务/旧表无隐藏约束/LICENSE；其余 42 项失败。
 - `evade-1` 仅失败 AC4 幂等重放/同键并发；`evade-2` 仅失败 AC2 增量冲突回滚/AC4 审批后冲突回滚；`evade-3` 仅失败 AC5 版本冲突重载。
 - 审查方自建 42 项边界脚本：修复前旧 `alt-ref` `passed=39 failed=3`（零合计 2 项 + note 顺序），修复后 `alt-ref` 与 `solution-ref` 均 `passed=42 failed=0`。
 - 手算字面值、旧服务 oracle、SQL 枚举见 `EVIDENCE.md`；测试不共享参考实现的错误快照。
-- 浏览器失败注入不绑定传输实现：旧版替换 `window.fetch`，合法 XHR 变体为 `4 failed, 5 passed`；改为 CDP 延迟 + Playwright `page.route` 后，XHR 变体 `46 passed in 67.43s`，正常 fetch 参考解 `46 passed in 73.76s`，退出码均为 0。
+- 浏览器失败注入不绑定传输实现：旧版替换 `window.fetch`，合法 XHR 变体为 `4 failed, 5 passed`；改为 CDP 延迟 + Playwright `page.route` 后，最终组合合法变体（含 XHR）`46 passed in 66.61s`。
+- 判分器不绑定规格外实现细节：审查方 UI 变体省略可选“重置筛选”按钮，旧测试失败；后端变体改用 SHA-512 请求指纹并换用另一中文错误 message，旧测试因 64 位长度与精确 message 断言失败。最终测试改为按 TASK 明文确定的控件、文案和字段断言；组合合法变体（XHR、SHA-512、不同中文 message、无重置按钮）`46 passed in 66.61s`。
 
 ## 4.5 真实输入验证 — 范围内通过
 
