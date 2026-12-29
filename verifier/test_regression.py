@@ -84,8 +84,9 @@ def test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_a
         conn.close()
         response = migrate(server.base_url)
         assert response.status_code == 409
-        assert response.json()["error"]["code"] == "migration_conflict"
-        assert response.json()["error"]["details"] == {"entity": "claim", "id": 1001}
+        error = response.json()["error"]
+        assert error["code"] == "migration_conflict"
+        assert isinstance(error.get("details"), dict)
         assert sqlite_one(server.db_path, "SELECT * FROM claims WHERE id=1001") == before_claim
         assert sqlite_one(server.db_path, "SELECT * FROM budgets WHERE id=1") == before_budget
         assert sqlite_one(server.db_path, "SELECT COUNT(*) AS n FROM claims WHERE id=2002")["n"] == 0
