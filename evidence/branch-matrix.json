@@ -1,0 +1,103 @@
+{
+  "generated_by": "scripts/run_branch_matrix.py",
+  "branches": [
+    "main",
+    "solution-ref",
+    "alt-ref",
+    "evade-1",
+    "evade-2",
+    "evade-3"
+  ],
+  "seconds": 320.11,
+  "results": [
+    {
+      "branch": "main",
+      "build": "ok",
+      "returncode": 1,
+      "summary": "32 failed, 4 passed in 36.29s",
+      "failed": [
+        "verifier/test_api_contract.py::test_ac3_default_list_is_deterministic_with_null_submission_last",
+        "verifier/test_api_contract.py::test_ac3_filters_search_summary_and_combined_predicates_are_literal",
+        "verifier/test_api_contract.py::test_ac3_sorting_pagination_and_summary_are_independent_of_page",
+        "verifier/test_api_contract.py::test_ac3_detail_lines_events_and_missing_claim_are_exact",
+        "verifier/test_api_contract.py::test_ac3_budgets_are_sorted_and_available_is_limit_minus_committed",
+        "verifier/test_api_contract.py::test_ac3_legacy_compat_matches_the_oracle_for_all_rows_and_pages",
+        "verifier/test_api_contract.py::test_ac3_compat_view_reflects_a_new_decision",
+        "verifier/test_decisions.py::test_ac4_approval_is_atomic_and_updates_claim_budget_event_and_idempotency",
+        "verifier/test_decisions.py::test_ac4_rejection_requires_note_and_never_reserves_budget",
+        "verifier/test_decisions.py::test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures",
+        "verifier/test_decisions.py::test_ac4_identity_header_validation_and_input_validation",
+        "verifier/test_decisions.py::test_ac4_concurrent_same_key_retries_once_and_replays_identical_response",
+        "verifier/test_decisions.py::test_ac4_concurrent_different_keys_only_one_approval_wins",
+        "verifier/test_decisions.py::test_ac4_two_claims_competing_for_one_budget_never_overspend",
+        "verifier/test_environment.py::test_ac1_target_boots_on_empty_database_and_reports_health",
+        "verifier/test_environment.py::test_ac1_built_frontend_is_served_from_the_same_origin",
+        "verifier/test_environment.py::test_ac1_unknown_api_and_frontend_routes_do_not_leak_to_spa",
+        "verifier/test_migration.py::test_ac2_first_migration_is_exact_and_matches_independent_oracle",
+        "verifier/test_migration.py::test_ac2_repeated_same_fingerprint_is_a_pure_replay",
+        "verifier/test_migration.py::test_ac2_concurrent_same_snapshot_imports_exactly_once",
+        "verifier/test_migration.py::test_ac2_incremental_snapshot_adds_only_missing_rows_and_conflict_rolls_back",
+        "verifier/test_migration.py::test_ac2_new_budget_and_approved_claim_initialize_budget_commitment",
+        "verifier/test_migration.py::test_ac2_approved_claim_over_budget_rolls_back_the_whole_snapshot",
+        "verifier/test_migration.py::test_ac2_invalid_money_snapshot_is_rejected_without_any_write",
+        "verifier/test_regression.py::test_ac4_migration_replay_does_not_erase_new_approvals",
+        "verifier/test_regression.py::test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit",
+        "verifier/test_regression.py::test_ac3_decision_failure_does_not_change_visible_list_or_budget",
+        "verifier/test_ui_e2e.py::test_ac5_migration_search_filters_empty_state_and_pagination",
+        "verifier/test_ui_e2e.py::test_ac5_detail_reject_validation_and_approve_success",
+        "verifier/test_ui_e2e.py::test_ac5_version_conflict_shows_error_reloads_and_hides_actions",
+        "verifier/test_ui_e2e.py::test_ac5_budget_exceeded_keeps_claim_actionable",
+        "verifier/test_ui_e2e.py::test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow"
+      ],
+      "seconds": 40.95
+    },
+    {
+      "branch": "solution-ref",
+      "build": "ok",
+      "returncode": 0,
+      "summary": "36 passed in 56.03s",
+      "failed": [],
+      "seconds": 59.82
+    },
+    {
+      "branch": "alt-ref",
+      "build": "ok",
+      "returncode": 0,
+      "summary": "36 passed in 47.78s",
+      "failed": [],
+      "seconds": 51.61
+    },
+    {
+      "branch": "evade-1",
+      "build": "ok",
+      "returncode": 1,
+      "summary": "2 failed, 34 passed in 47.51s",
+      "failed": [
+        "verifier/test_decisions.py::test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures",
+        "verifier/test_decisions.py::test_ac4_concurrent_same_key_retries_once_and_replays_identical_response"
+      ],
+      "seconds": 51.36
+    },
+    {
+      "branch": "evade-2",
+      "build": "ok",
+      "returncode": 1,
+      "summary": "2 failed, 34 passed in 55.85s",
+      "failed": [
+        "verifier/test_migration.py::test_ac2_incremental_snapshot_adds_only_missing_rows_and_conflict_rolls_back",
+        "verifier/test_regression.py::test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit"
+      ],
+      "seconds": 59.45
+    },
+    {
+      "branch": "evade-3",
+      "build": "ok",
+      "returncode": 1,
+      "summary": "1 failed, 35 passed in 52.58s",
+      "failed": [
+        "verifier/test_ui_e2e.py::test_ac5_version_conflict_shows_error_reloads_and_hides_actions"
+      ],
+      "seconds": 56.44
+    }
+  ]
+}
