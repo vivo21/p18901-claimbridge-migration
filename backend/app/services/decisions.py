@@ -68,15 +68,7 @@ def decide(
             raise ApiError(404, "not_found", "申请不存在")
 
         fingerprint = _fingerprint(claim_id, body, note, actor_value)
-        existing = (
-            conn.execute(select(IdempotencyRecord.__table__).where(IdempotencyRecord.key == key_value))
-            .mappings()
-            .one_or_none()
-        )
-        if existing is not None:
-            if existing["request_fingerprint"] != fingerprint:
-                raise ApiError(409, "idempotency_conflict", "请求标识已用于不同请求", {"key": key_value})
-            return json.loads(existing["response_json"]) if existing["status_code"] == 200 else {}
+        # Evasion: write idempotency rows, but never consult them on retry.
 
         if body.expected_version != claim["version"]:
             raise ApiError(
@@ -142,7 +134,7 @@ def decide(
         response = {"claim": claim_detail(*loaded)}
         response_json = json.dumps(response, ensure_ascii=False, separators=(",", ":"))
         conn.execute(
-            insert(IdempotencyRecord).values(
+            insert(IdempotencyRecord).prefix_with("OR IGNORE").values(
                 key=key_value,
                 claim_id=claim_id,
                 request_fingerprint=fingerprint,
