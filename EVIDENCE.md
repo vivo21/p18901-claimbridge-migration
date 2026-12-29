@@ -43,27 +43,27 @@ Node 20+ 是声明兼容范围；本轮实际验证 `v24.12.0` 与 `v24.22.3` �
 
 ```text
 ..............................................                           [100%]
-46 passed in 68.38s (0:01:08)
+46 passed in 67.61s (0:01:07)
 ```
 
 `v24.12.0` 的完整输出：
 
 ```text
 ..............................................                           [100%]
-46 passed in 67.57s (0:01:07)
+46 passed in 70.22s (0:01:10)
 ```
 
-在 Node v24.22.3 下对最终交付提交的 `alt-ref` 完整判分，原始输出为 `46 passed in 72.33s (0:01:12)`。
+在 Node v24.22.3 下对最终交付提交的 `alt-ref` 完整判分，原始输出为 `46 passed in 71.43s (0:01:11)`。
 
-在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 438.31 秒）摘录：
+在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON（总耗时 455.84 秒）摘录：
 
 ```text
-review-p18901: 42 failed, 4 passed in 57.15s
-solution-ref: 46 passed in 67.57s (0:01:07)
-alt-ref: 46 passed in 70.95s (0:01:10)
-evade-1: 2 failed, 44 passed in 78.74s (0:01:18)
-evade-2: 2 failed, 44 passed in 69.72s (0:01:09)
-evade-3: 1 failed, 45 passed in 73.40s (0:01:13)
+review-p18901: 42 failed, 4 passed in 64.13s (0:01:04)
+solution-ref: 46 passed in 70.22s (0:01:10)
+alt-ref: 46 passed in 71.90s (0:01:11)
+evade-1: 2 failed, 44 passed in 74.16s (0:01:14)
+evade-2: 2 failed, 44 passed in 74.42s (0:01:14)
+evade-3: 1 failed, 45 passed in 77.37s (0:01:17)
 ```
 
 矩阵退出码 0；完整逐项失败清单与结构见 `evidence/branch-matrix.json`。矩阵默认基线是远程存在的 `review-p18901`，而不再依赖远程不存在的 `main`；传入 `main` 时会映射到 `review-p18901`。基线 4 个通过项仍为旧库/旧服务/旧表约束/LICENSE 等题目给定条件。
@@ -90,6 +90,7 @@ evade-3: 1 failed, 45 passed in 73.40s (0:01:13)
 - **反向验证**：基线 42F/4P；evade-1 2F/44P；evade-2 2F/44P；evade-3 1F/45P；两套正确实现各 46/46。旧 `alt-ref`（审查方提供）在本轮修复前运行审查方 `own_edge_tests.py` 为 `passed=39 failed=3`，其中两项是零合计接受并写入 12 笔/1 次 migration；修复后 `alt-ref` 与 `solution-ref` 运行同一 42 项脚本均为 `passed=42 failed=0`。
 - **传输实现无关性**：4 条 UI 错误注入测试此前替换 `window.fetch`，把 `frontend/src/api.ts` 的 `request` 等价改成 `XMLHttpRequest` 的合法变体因此出现 `4 failed, 5 passed`。现已改为 CDP 浏览器级延迟与 Playwright `page.route` 拦截；最终组合合法变体（含 XHR、SHA-512 指纹、不同中文 message、省略重置按钮）用最终判分器 `46 passed in 66.61s`。修复前后原始输出记录在交接 `evidence_xhr_before.txt` 与 `evidence_variant_fix_final_xhr.txt`。
 - **规格实现无关性**：审查方 `review-tmp/current` 的 UI 变体省略 TASK 未要求的“重置筛选”按钮，旧 UI 测试因此失败；后端变体把请求指纹算法改为 SHA-512 并更换 `version_conflict` 的中文 `message`，旧判分器因 `request_fingerprint` 长度 64 与精确 message 断言导致 2 项失败。最终判分器改为按 TASK 明文断言：筛选复位使用搜索框与状态下拉，不依赖重置按钮；指纹只要求非空字符串；错误 `message` 只要求中文说明；错误 `details` 按规格字段/值检查，允许额外字段；`migration_conflict` 不要求未规定的 details 内容。最终公开矩阵参考解/alt 各 46/46。
+- **参数校验结构兼容**：审查方 `review-tmp/final/variant-note` 将 note 长度改为 Pydantic `Field(max_length=500)` + before-validator `strip()`（保留 order 与 reject 空备注 `note_required`）。旧判分器强制 note 超长 422 必须是统一 `error.code=validation_error`，该变体 `2 failed, 6 passed`，实际为 FastAPI 默认 `{"detail":[...]}`；TASK.md:135 明文允许 FastAPI 参数校验 422 默认结构。修复后 note 超长只要求 422、无写入、校验先于 claim/version/status，接受默认结构或统一错误对象；该变体 `8 passed`、完整 `46 passed`，两套正确实现最终矩阵仍各 46/46。
 
 ## 5. 截图与证据覆盖
 
@@ -117,11 +118,11 @@ evade-3: 1 failed, 45 passed in 73.40s (0:01:13)
 
 - 本题包为原创合成基准任务，未引用第三方外部语料；使用固定旧库、两套独立正确实现、旧服务/SQL oracle 与手算字面值交叉验证。这是范围选择。
 - 身份用 `X-Actor`/`X-Role` 模拟网关传入，未实现登录；目标库使用 SQLite WAL + `BEGIN IMMEDIATE`；TASK.md 已写明。
-- 独立审查第 1 轮结论为 fail，本轮修复后尚未获得第 2 轮独立审查结论；不把执行方自查写成“已通过独立审查”。
+- 独立审查第 2 轮结论为 fail（note 超长 422 结构、干净 workspace TASK 的 scripts/ 条目）；本轮修复后等待下一轮独立审查，不把执行方自查写成“已通过独立审查”。
 - 公开仓库匿名克隆、链接门禁、逐附件字节比较和最终矩阵的公开复跑结果由交接 `selfcheck.md` 与最终发布流程记录；不改变本提交受审内容。
 
 ## 7. 做题者初始 workspace 干净性
 
-- 干净初始 workspace 单独公开于 https://github.com/vivo21/p18901-claimbridge-workspace ，唯一分支 `workspace`，commit `a5fa341d7282c2d3aec0e7152b46d21f8c62c01f`。
-- 该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架，不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径。
+- 干净初始 workspace 单独公开于 https://github.com/vivo21/p18901-claimbridge-workspace ，唯一分支 `workspace`，commit `63f19d1574ba0e2458375c80d5901feac8bd7830`。
+- 该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架，不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径；`TASK.md` 已删除不存在的 `scripts/` 条目。
 - 公开匿名克隆复验：`forbidden scan: none`；旧服务 `/legacy/claims` 200 且 `pagination.total=12`；目标骨架 `/api/health` 200 且 `schema_version=0`；前端 `pnpm install --frozen-lockfile` 与 `pnpm build` 退出码 0（Node v24.12.0）。
