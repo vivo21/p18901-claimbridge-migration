@@ -156,7 +156,7 @@ def main() -> int:
             metrics = mobile_page.evaluate("() => ({inner: window.innerWidth, doc: document.documentElement.scrollWidth})")
             assert metrics["doc"] <= metrics["inner"] + 1, metrics
             mobile_path = OUT / "10-mobile-main.png"
-            mobile_page.screenshot(path=str(mobile_path), full_page=False)
+            mobile_page.screenshot(path=str(mobile_path), full_page=True)
             entries.append(
                 {
                     "file": "10-mobile-main.png",
