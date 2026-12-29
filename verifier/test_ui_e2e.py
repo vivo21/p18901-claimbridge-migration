@@ -82,7 +82,7 @@ def test_ac5_migration_search_filters_empty_state_and_pagination(browser: Browse
             expect(page.get_by_test_id("migrate-button")).to_have_count(0)
             expect(page.get_by_test_id("claim-row")).to_have_count(10)
             expect(page.get_by_test_id("summary-count")).to_have_text("共 12 笔")
-            expect(page.get_by_test_id("summary-total")).to_have_text("¥23,302.50")
+            expect(page.get_by_test_id("summary-total")).to_have_text("合计 ¥23,302.50")
             expect(page.get_by_test_id("page-indicator")).to_have_text("第 1 / 2 页")
             expect(page.get_by_test_id("page-prev")).to_be_disabled()
 
@@ -90,14 +90,14 @@ def test_ac5_migration_search_filters_empty_state_and_pagination(browser: Browse
             expect(page.get_by_test_id("page-indicator")).to_have_text("第 2 / 2 页")
             expect(page.get_by_test_id("claim-row")).to_have_count(2)
             expect(page.get_by_test_id("summary-count")).to_have_text("共 12 笔")
-            expect(page.get_by_test_id("summary-total")).to_have_text("¥23,302.50")
+            expect(page.get_by_test_id("summary-total")).to_have_text("合计 ¥23,302.50")
             expect(page.get_by_test_id("page-next")).to_be_disabled()
             page.get_by_test_id("page-prev").click()
             expect(page.get_by_test_id("page-indicator")).to_have_text("第 1 / 2 页")
 
             page.get_by_label("搜索申请").fill("CB-2026-0001")
             expect(page.get_by_test_id("summary-count")).to_have_text("共 1 笔")
-            expect(page.get_by_test_id("summary-total")).to_have_text("¥1,280.50")
+            expect(page.get_by_test_id("summary-total")).to_have_text("合计 ¥1,280.50")
             expect(page.get_by_test_id("claim-row")).to_have_count(1)
             expect(page.locator('[data-testid="claim-row"][data-claim-id="1001"]')).to_contain_text("CB-2026-0001")
             expect(page.get_by_test_id("page-indicator")).to_have_text("第 1 / 1 页")
@@ -119,7 +119,7 @@ def test_ac5_migration_search_filters_empty_state_and_pagination(browser: Browse
             page.get_by_label("费用期间").select_option(label="2026-11")
             expect(page.get_by_test_id("claim-row")).to_have_count(2)
             expect(page.get_by_test_id("summary-count")).to_have_text("共 2 笔")
-            expect(page.get_by_test_id("summary-total")).to_have_text("¥9,170.00")
+            expect(page.get_by_test_id("summary-total")).to_have_text("合计 ¥9,170.00")
             page.get_by_label("状态").select_option(label="待审批")
             expect(page.get_by_test_id("claim-row")).to_have_count(1)
             expect(page.locator('[data-testid="claim-row"][data-claim-id="1011"]')).to_contain_text("压测环境临时扩容")
@@ -289,5 +289,148 @@ def test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow(browse
             expect(page.get_by_test_id("approve-button")).to_be_visible()
             expect(page.get_by_test_id("reject-button")).to_be_visible()
             expect(page.get_by_label("审批意见")).to_be_visible()
+        finally:
+            context.close()
+
+
+def test_ac5_loading_copy_is_visible_before_list_resolves(browser: Browser) -> None:
+    with live_backend() as server:
+        assert migrate(server.base_url).status_code == 200
+        context, page = _new_page(browser)
+        try:
+            page.add_init_script(
+                """
+                (() => {
+                  const originalFetch = window.fetch.bind(window);
+                  window.fetch = (...args) => {
+                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
+                    if (url.includes('/api/claims?')) {
+                      return new Promise((resolve) => window.setTimeout(() => resolve(originalFetch(...args)), 3000));
+                    }
+                    return originalFetch(...args);
+                  };
+                })();
+                """
+            )
+            page.goto(server.base_url + "/", wait_until="domcontentloaded")
+            expect(page.get_by_text("正在加载申请…")).to_be_visible()
+            assert page.get_by_test_id("claim-row").count() == 0
+            expect(page.get_by_test_id("claim-row")).to_have_count(10, timeout=12000)
+        finally:
+            context.close()
+
+
+def test_ac5_load_failure_retry_recovers(browser: Browser) -> None:
+    with live_backend() as server:
+        assert migrate(server.base_url).status_code == 200
+        context, page = _new_page(browser)
+        try:
+            page.add_init_script(
+                """
+                (() => {
+                  const originalFetch = window.fetch.bind(window);
+                  let failed = false;
+                  window.fetch = (...args) => {
+                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
+                    if (!failed && url.includes('/api/claims?')) {
+                      failed = true;
+                      return Promise.reject(new TypeError('verifier simulated list failure'));
+                    }
+                    return originalFetch(...args);
+                  };
+                })();
+                """
+            )
+            page.goto(server.base_url + "/", wait_until="domcontentloaded")
+            expect(page.get_by_text("加载失败，请重试")).to_be_visible()
+            expect(page.get_by_role("button", name="重试")).to_be_visible()
+            page.get_by_role("button", name="重试").click()
+            expect(page.get_by_test_id("claim-row")).to_have_count(10)
+            expect(page.get_by_test_id("summary-total")).to_have_text("合计 ¥23,302.50")
+        finally:
+            context.close()
+
+
+def test_ac5_migration_failure_shows_error_and_keeps_empty_state(browser: Browser) -> None:
+    with live_backend() as server:
+        context, page = _new_page(browser)
+        try:
+            page.add_init_script(
+                """
+                (() => {
+                  const originalFetch = window.fetch.bind(window);
+                  window.fetch = (...args) => {
+                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
+                    const method = args[1] && args[1].method ? args[1].method : 'GET';
+                    if (method === 'POST' && url.includes('/api/admin/migrations/legacy')) {
+                      return Promise.reject(new TypeError('verifier simulated migration failure'));
+                    }
+                    return originalFetch(...args);
+                  };
+                })();
+                """
+            )
+            page.goto(server.base_url + "/", wait_until="networkidle")
+            expect(page.get_by_test_id("migration-status")).to_have_text("尚未导入旧库数据")
+            expect(page.get_by_test_id("migrate-button")).to_be_enabled()
+            page.get_by_test_id("migrate-button").click()
+            expect(page.get_by_test_id("migration-error")).to_have_text("导入失败，请检查旧库后重试")
+            expect(page.get_by_test_id("migration-status")).to_have_text("尚未导入旧库数据")
+            expect(page.get_by_text("没有符合条件的申请")).to_be_visible()
+            status = httpx.get(server.base_url + "/api/admin/migrations/legacy", timeout=20).json()
+            assert status["applied"] is False
+        finally:
+            context.close()
+
+
+def test_ac5_all_fixed_error_codes_map_to_required_messages(browser: Browser) -> None:
+    with live_backend() as server:
+        assert migrate(server.base_url).status_code == 200
+        context, page = _new_page(browser)
+        try:
+            page.add_init_script(
+                """
+                (() => {
+                  const originalFetch = window.fetch.bind(window);
+                  window.__nextDecisionError = null;
+                  window.fetch = (...args) => {
+                    const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
+                    if (url.includes('/decision') && window.__nextDecisionError) {
+                      const spec = window.__nextDecisionError;
+                      window.__nextDecisionError = null;
+                      return Promise.resolve(new Response(
+                        JSON.stringify({error: {code: spec.code, message: 'verifier simulated error', details: {}}}),
+                        {status: spec.status, headers: {'Content-Type': 'application/json'}}
+                      ));
+                    }
+                    return originalFetch(...args);
+                  };
+                })();
+                """
+            )
+            page.goto(server.base_url + "/", wait_until="networkidle")
+            expect(page.get_by_test_id("claim-row")).to_have_count(10)
+            _open_claim(page, "CB-2026-0009")
+            expect(page.get_by_test_id("drawer-status")).to_have_text("待审批")
+            cases = [
+                ("version_conflict", 409, "数据已更新，请复核后重试"),
+                ("budget_exceeded", 409, "部门预算不足，无法通过"),
+                ("invalid_transition", 409, "该申请已处理，请刷新列表"),
+                ("budget_missing", 409, "该部门本期预算未配置，无法通过"),
+                ("idempotency_conflict", 409, "请求标识冲突，请重新提交"),
+                ("forbidden", 403, "当前身份无权处理申请"),
+                ("not_found", 404, "申请不存在或已移除"),
+                ("http_999", 500, "操作失败，请重试"),
+            ]
+            for code, status, message in cases:
+                page.evaluate(
+                    "({code, status}) => { window.__nextDecisionError = {code, status}; }",
+                    {"code": code, "status": status},
+                )
+                page.get_by_test_id("approve-button").click()
+                expect(page.get_by_test_id("action-error")).to_have_text(message)
+            real = httpx.get(server.base_url + "/api/claims/1009", timeout=20).json()
+            assert real["status"] == "submitted" and real["version"] == 2
+            assert [event["action"] for event in real["events"]] == ["created", "submitted"]
         finally:
             context.close()

@@ -348,3 +348,39 @@ def test_ac4_two_claims_competing_for_one_budget_never_overspend(tmp_path: Path)
         assert count(server.db_path, "idempotency_records") == 1
         with sqlite3.connect(str(server.db_path)) as conn:
             assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+
+
+def test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks() -> None:
+    with live_backend() as server:
+        _migrated(server.base_url)
+        base = server.base_url
+        long_note = "测" * 501
+
+        stale_long = decision(base, 1009, 99, note=long_note, key="order-stale-0001")
+        assert stale_long.status_code == 422, stale_long.text
+        assert stale_long.json()["error"]["code"] == "validation_error"
+
+        missing_long = decision(base, 999999, 2, note=long_note, key="order-missing-0001")
+        assert missing_long.status_code == 422, missing_long.text
+        assert missing_long.json()["error"]["code"] == "validation_error"
+
+        missing_empty_reject = decision(
+            base,
+            999999,
+            2,
+            action="reject",
+            note="   ",
+            key="order-missing-0002",
+        )
+        assert missing_empty_reject.status_code == 422, missing_empty_reject.text
+        assert missing_empty_reject.json()["error"]["code"] == "note_required"
+
+        valid_body_stale = decision(base, 1009, 99, note="测" * 500, key="order-valid-0001")
+        assert valid_body_stale.status_code == 409, valid_body_stale.text
+        assert valid_body_stale.json()["error"]["code"] == "version_conflict"
+        assert valid_body_stale.json()["error"]["details"] == {"current_version": 2}
+
+        assert count(server.db_path, "claim_events") == 29
+        assert count(server.db_path, "idempotency_records") == 0
+        claim = sqlite_one(server.db_path, "SELECT status, version FROM claims WHERE id=1009")
+        assert claim == {"status": "submitted", "version": 2}
