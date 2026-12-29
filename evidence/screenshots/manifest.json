@@ -1,6 +1,7 @@
 {
   "generated_by": "scripts/shoot.py",
   "reference_branch": "solution-ref",
+  "assertion_semantics": "dom_assertions are read from the rendered DOM after Playwright waits; assertions_ok is computed as every actual == expected; reached_by_action marks an action-driven state; tap_expect_ok equals assertions_ok only for action-driven screenshots and is null otherwise.",
   "screenshots": [
     {
       "file": "01-migration-pending.png",
@@ -9,14 +10,38 @@
         1440,
         900
       ],
-      "assertions": {
-        "migration_status": "尚未导入旧库数据",
-        "rows": 0
-      },
+      "reached_by_action": false,
+      "action": null,
+      "dom_assertions": [
+        {
+          "label": "migration-status",
+          "actual": "尚未导入旧库数据",
+          "expected": "尚未导入旧库数据",
+          "ok": true
+        },
+        {
+          "label": "migrate-button",
+          "actual": "导入旧库数据",
+          "expected": "导入旧库数据",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "empty-state count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
-      "tap_expect_ok": false,
-      "sha256": "a2ec4846673f28bf404ded13e4b628e5148999f6b78f9a4a1a3e248d712a5dd5",
-      "bytes": 416294
+      "tap_expect_ok": null,
+      "sha256": "e242fb319925b855dcb1120664786055c0106536596825a15f17d79a7d7e899b",
+      "bytes": 417846
     },
     {
       "file": "02-main-list.png",
@@ -25,17 +50,50 @@
         1440,
         900
       ],
-      "assertions": {
-        "migration_status": "旧库数据已导入",
-        "rows": 10,
-        "total": 12,
-        "sum": "¥23,302.50",
-        "page": "第 1 / 2 页"
-      },
+      "reached_by_action": true,
+      "action": "点击导入旧库数据",
+      "dom_assertions": [
+        {
+          "label": "migration-status",
+          "actual": "旧库数据已导入",
+          "expected": "旧库数据已导入",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "10",
+          "expected": "10",
+          "ok": true
+        },
+        {
+          "label": "summary-count",
+          "actual": "共 12 笔",
+          "expected": "共 12 笔",
+          "ok": true
+        },
+        {
+          "label": "summary-total",
+          "actual": "合计 ¥23,302.50",
+          "expected": "合计 ¥23,302.50",
+          "ok": true
+        },
+        {
+          "label": "page-indicator",
+          "actual": "第 1 / 2 页",
+          "expected": "第 1 / 2 页",
+          "ok": true
+        },
+        {
+          "label": "toast count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "13334a08b9e3f085abf5e578cf01112755098eb3d1dbee1f8ae890b866f6df7a",
-      "bytes": 529061
+      "sha256": "bea1561e0fc4929b2513ea1499f156913e3c48120440d16693bb3ef82c8de7d4",
+      "bytes": 530558
     },
     {
       "file": "03-filter-empty.png",
@@ -44,32 +102,90 @@
         1440,
         900
       ],
-      "assertions": {
-        "empty_state": "没有符合条件的申请",
-        "total": 0
-      },
+      "reached_by_action": true,
+      "action": "搜索：不存在的关键字",
+      "dom_assertions": [
+        {
+          "label": "empty-state count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "summary-count",
+          "actual": "共 0 笔",
+          "expected": "共 0 笔",
+          "ok": true
+        },
+        {
+          "label": "summary-total",
+          "actual": "合计 ¥0.00",
+          "expected": "合计 ¥0.00",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "cc1bcbe4a9dae05bb83690321259ea3ed132cdfc0e6794eb0992555e6f152e47",
-      "bytes": 408010
+      "sha256": "5bc8df3a49382faa5657785a74bc64b1c9835bf77e5e309acd779a39b56bc8f8",
+      "bytes": 409310
     },
     {
       "file": "04-detail-submitted.png",
-      "caption": "详情抽屉：待审批申请的金额、明细、审批轨迹与操作区。",
+      "caption": "详情抽屉（滚动到操作区）：待审批申请的明细、审批轨迹、备注输入与通过/驳回按钮。",
       "viewport": [
         1440,
         900
       ],
-      "assertions": {
-        "claim_no": "CB-2026-0008",
-        "status": "待审批",
-        "lines": 2,
-        "events": 2
-      },
+      "reached_by_action": true,
+      "action": "查看 CB-2026-0008 并滚动到操作区",
+      "dom_assertions": [
+        {
+          "label": "drawer-status",
+          "actual": "待审批",
+          "expected": "待审批",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "line-row count",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "event-row count",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "bcdb062a471411932d8fc7add657ddc065ec8777d934a72c434ee6a9d8f19d66",
-      "bytes": 223875
+      "sha256": "03edc075a7d11f1c63d1532d0bf27a42c785f904367781fd25355a64d1613e37",
+      "bytes": 239668
     },
     {
       "file": "05-reject-validation.png",
@@ -78,15 +194,44 @@
         1440,
         900
       ],
-      "assertions": {
-        "error": "驳回时必须填写审批意见",
-        "status": "待审批",
-        "version": 2
-      },
+      "reached_by_action": true,
+      "action": "点击驳回（备注为空）",
+      "dom_assertions": [
+        {
+          "label": "action-error",
+          "actual": "驳回时必须填写审批意见",
+          "expected": "驳回时必须填写审批意见",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "待审批",
+          "expected": "待审批",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "91717f12435d7df7c6c959a93003c0c29d6de5f7889cc617c8a894ac153ab499",
-      "bytes": 210713
+      "sha256": "3d32608cdd02aeb98fa395959ab9eaed745e17c3a9e9821b3ce4e9e2cf5da3ad",
+      "bytes": 211625
     },
     {
       "file": "06-reject-success.png",
@@ -95,16 +240,50 @@
         1440,
         900
       ],
-      "assertions": {
-        "status": "已驳回",
-        "version": 3,
-        "actions": 0,
-        "toast": "已驳回"
-      },
+      "reached_by_action": true,
+      "action": "填写备注并点击驳回",
+      "dom_assertions": [
+        {
+          "label": "toast",
+          "actual": "已驳回",
+          "expected": "已驳回",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "已驳回",
+          "expected": "已驳回",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "event-row count",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "1bf073eaa4e3249e26d062d2413659186d8cf00173cff8c6cbe8e81a8f0a6ae4",
-      "bytes": 219956
+      "sha256": "8147114d8bc9ae09476450fa0a8a92b4a625b82c44f72813979008f46f135058",
+      "bytes": 220603
     },
     {
       "file": "07-approve-success.png",
@@ -113,16 +292,50 @@
         1440,
         900
       ],
-      "assertions": {
-        "status": "已通过",
-        "version": 3,
-        "events": 3,
-        "toast": "已通过"
-      },
+      "reached_by_action": true,
+      "action": "填写备注并点击通过",
+      "dom_assertions": [
+        {
+          "label": "toast",
+          "actual": "已通过",
+          "expected": "已通过",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "已通过",
+          "expected": "已通过",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        },
+        {
+          "label": "event-row count",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "ac13786659f4208c5560951fe8b3e33b5f3252bbf7775308140caeec7283fb5e",
-      "bytes": 223456
+      "sha256": "fe2ce43062e4f74b8215158bddad2cd0b436ea662a57d3f722eb7a312382869a",
+      "bytes": 224937
     },
     {
       "file": "08-version-conflict.png",
@@ -131,17 +344,56 @@
         1440,
         900
       ],
-      "assertions": {
-        "error": "数据已更新，请复核后重试",
-        "status": "已驳回",
-        "version": 3,
-        "actions": 0,
-        "toast": 0
-      },
+      "reached_by_action": true,
+      "action": "外部审批后点击通过（版本冲突）",
+      "dom_assertions": [
+        {
+          "label": "action-error",
+          "actual": "数据已更新，请复核后重试",
+          "expected": "数据已更新，请复核后重试",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "已驳回",
+          "expected": "已驳回",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "toast count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "event-row count",
+          "actual": "3",
+          "expected": "3",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "431d46fb962227707c6100f6127f356317dd6e5faf903779d92f030bb4693438",
-      "bytes": 219564
+      "sha256": "fc8a551849040de6402d7cca281aea76562cd0a4413789b87c7b8c591f2a3ad9",
+      "bytes": 220421
     },
     {
       "file": "09-budget-exceeded.png",
@@ -150,16 +402,50 @@
         1440,
         900
       ],
-      "assertions": {
-        "error": "部门预算不足，无法通过",
-        "status": "待审批",
-        "version": 2,
-        "actions": "visible"
-      },
+      "reached_by_action": true,
+      "action": "对预算不足申请点击通过",
+      "dom_assertions": [
+        {
+          "label": "action-error",
+          "actual": "部门预算不足，无法通过",
+          "expected": "部门预算不足，无法通过",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "待审批",
+          "expected": "待审批",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "toast count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
       "tap_expect_ok": true,
-      "sha256": "146a3eca80ec06461f140e8f884b6640662e085d6c84f40c8153451de5d2028d",
-      "bytes": 209767
+      "sha256": "5aa3f8086e19775e4826b3a5a64ad6a3559be8e650c8bb5ca100371953d621d8",
+      "bytes": 210598
     },
     {
       "file": "10-mobile-main.png",
@@ -168,15 +454,232 @@
         390,
         844
       ],
-      "assertions": {
-        "rows": 10,
-        "document_scroll_width": 390,
-        "inner_width": 390
-      },
+      "reached_by_action": false,
+      "action": null,
+      "dom_assertions": [
+        {
+          "label": "claim-row count",
+          "actual": "10",
+          "expected": "10",
+          "ok": true
+        },
+        {
+          "label": "document scrollWidth == innerWidth",
+          "actual": "True",
+          "expected": "True",
+          "ok": true
+        },
+        {
+          "label": "body scrollWidth <= innerWidth + 1",
+          "actual": "True",
+          "expected": "True",
+          "ok": true
+        },
+        {
+          "label": "page-indicator",
+          "actual": "第 1 / 2 页",
+          "expected": "第 1 / 2 页",
+          "ok": true
+        }
+      ],
       "assertions_ok": true,
-      "tap_expect_ok": false,
-      "sha256": "663294b17b3414f48a0d8405c368c9321230e60b4a5ada2166127e5fde8338d9",
-      "bytes": 314076
+      "tap_expect_ok": null,
+      "sha256": "bdf60d2b152e55caa3f36577c3d92accfec8aa3454b14c68c8c24ff5cbef706e",
+      "bytes": 315021
+    },
+    {
+      "file": "11-loading-state.png",
+      "caption": "加载态：列表请求尚未返回时显示“正在加载申请…”，不提前渲染空态。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reached_by_action": false,
+      "action": null,
+      "dom_assertions": [
+        {
+          "label": "loading text count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        },
+        {
+          "label": "empty-state count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
+      "assertions_ok": true,
+      "tap_expect_ok": null,
+      "sha256": "20294f4d183e1f3919f6799413f914d8acfa63842f725767d507ec66ffb6baaf",
+      "bytes": 411755
+    },
+    {
+      "file": "12-migration-error.png",
+      "caption": "迁移失败：页面保持未导入态，按钮可再次尝试，并显示旧库检查提示。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reached_by_action": true,
+      "action": "点击导入旧库数据（失败）",
+      "dom_assertions": [
+        {
+          "label": "migration-status",
+          "actual": "尚未导入旧库数据",
+          "expected": "尚未导入旧库数据",
+          "ok": true
+        },
+        {
+          "label": "migration-error",
+          "actual": "导入失败，请检查旧库后重试",
+          "expected": "导入失败，请检查旧库后重试",
+          "ok": true
+        },
+        {
+          "label": "migrate-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "8c3cec55b38b0e72c0d18a9f2b51923a77efccf7f8db2828dd4b3f62658ae276",
+      "bytes": 426911
+    },
+    {
+      "file": "13-load-error.png",
+      "caption": "加载失败态：请求失败时显示“加载失败，请重试”和“重试”按钮。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reached_by_action": false,
+      "action": null,
+      "dom_assertions": [
+        {
+          "label": "error text count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "retry button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "claim-row count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
+      "assertions_ok": true,
+      "tap_expect_ok": null,
+      "sha256": "2abc401c2ae2ce2be03c510586f5d0673abd836025036c01f1252186073661bc",
+      "bytes": 405129
+    },
+    {
+      "file": "14-load-retry-recovered.png",
+      "caption": "重试恢复：点击“重试”后列表恢复显示 12 笔筛选汇总与 10 行第一页。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reached_by_action": true,
+      "action": "点击重试按钮",
+      "dom_assertions": [
+        {
+          "label": "claim-row count",
+          "actual": "10",
+          "expected": "10",
+          "ok": true
+        },
+        {
+          "label": "summary-count",
+          "actual": "共 12 笔",
+          "expected": "共 12 笔",
+          "ok": true
+        },
+        {
+          "label": "summary-total",
+          "actual": "合计 ¥23,302.50",
+          "expected": "合计 ¥23,302.50",
+          "ok": true
+        },
+        {
+          "label": "error text count",
+          "actual": "0",
+          "expected": "0",
+          "ok": true
+        }
+      ],
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "f48eaa6e74e912591ecd6784c5d08755b181765a28c07b677ace1f44e37e0690",
+      "bytes": 531045
+    },
+    {
+      "file": "15-error-mapping-forbidden.png",
+      "caption": "错误映射示例：服务端返回 forbidden 时，抽屉内联显示“当前身份无权处理申请”，申请保持待审批。",
+      "viewport": [
+        1440,
+        900
+      ],
+      "reached_by_action": true,
+      "action": "模拟 forbidden 错误后点击通过",
+      "dom_assertions": [
+        {
+          "label": "action-error",
+          "actual": "当前身份无权处理申请",
+          "expected": "当前身份无权处理申请",
+          "ok": true
+        },
+        {
+          "label": "drawer-status",
+          "actual": "待审批",
+          "expected": "待审批",
+          "ok": true
+        },
+        {
+          "label": "data-version",
+          "actual": "2",
+          "expected": "2",
+          "ok": true
+        },
+        {
+          "label": "approve-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        },
+        {
+          "label": "reject-button count",
+          "actual": "1",
+          "expected": "1",
+          "ok": true
+        }
+      ],
+      "assertions_ok": true,
+      "tap_expect_ok": true,
+      "sha256": "11404d8fcbd62a78bb52fe58703825bba833fb18a8ebe0cb88a34ba81cdb9354",
+      "bytes": 210040
     }
   ],
   "all_sha256_unique": true
