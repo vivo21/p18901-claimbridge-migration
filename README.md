@@ -25,7 +25,7 @@
 
 | 分支 | 内容 | 预期判分 |
 |---|---|---|
-| `main` / `review-p18901` | 初始 workspace：冻结旧库、完整旧服务、目标 FastAPI/React 骨架、完整题面与判分器 | 基线：绝大多数判分失败，环境/旧库/文档检查通过 |
+| `main` / `review-p18901` | 审查/交付包：冻结旧库、完整旧服务、目标 FastAPI/React 骨架、题面、判分器、文档与证据；做题者使用独立的干净 workspace 仓库 | 基线：绝大多数判分失败，环境/旧库/文档检查通过 |
 | `solution-ref` | 参考解：SQLAlchemy 2 + 显式写事务 + 模块化 React 组件 | 全部通过 |
 | `alt-ref` | 第二套正确解：标准库 `sqlite3` 直连 SQL + 单文件 React 工作台 | 全部通过 |
 | `evade-1` | 定向缺陷：缺少幂等重放，成功写入后同键重试被当作状态冲突 | AC4 幂等/并发用例失败 |
@@ -114,3 +114,7 @@ $env:CLAIMBRIDGE_LEGACY_DB = "$((Get-Location).Path)\legacy\claimbridge.db"
 ## 7. 范围与取舍
 
 本题聚焦重构迁移、数据一致性、审批并发与前端工作台；登录、附件上传、真实支付、新建申请、多币种与消息通知不在范围内。身份用 `X-Actor`/`X-Role` 表示，以便在无外部账号的隔离环境稳定复现。迁移只做追加式导入；审批后若再导入内容变化的旧快照，按 `TASK.md` 的冲突保护规则返回 `migration_conflict`，不会用旧数据覆盖新审批。
+
+## 8. 做题者初始 workspace（干净仓库）
+
+做题者可见的干净初始 workspace 单独托管在 https://github.com/vivo21/p18901-claimbridge-workspace （唯一分支 `workspace`，commit `a5fa341d7282c2d3aec0e7152b46d21f8c62c01f`）。该仓库只含 `README.md`、去答案化的 `TASK.md`、`LICENSE`、`legacy/`、`backend/` 骨架与 `frontend/` 骨架；不含参考解、答案补丁、答案分支、verifier、证据、审查记录或本机路径。公开匿名克隆复验：旧服务 `/legacy/claims` 返回 12 笔，目标骨架 `/api/health` 返回 `{"status":"ok","schema_version":0}`，前端构建退出码 0。
