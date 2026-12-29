@@ -1,20 +1,12 @@
-# p18901 实测证据
+# p18901 实测证据（独立审查第 1 轮修复后）
 
-> 状态：`delivering`。已完成执行方自查，等待工作台独立审查；未向平台提交 solution。  
-> 固定旧库 SHA-256：`466b8e262f1234ffa6f1b9c41ba8412aaa3e5a2bbc4e08fe91ba6813b7ca782b`
+> 状态：`delivering`，执行方自查完成，等待工作台独立审查第 2 轮；未提交 solution。  
+> 旧库 SHA-256：`466b8e262f1234ffa6f1b9c41ba8412aaa3e5a2bbc4e08fe91ba6813b7ca782b`。  
+> 当前提交是修复后新 commit，不等于第 1 轮受审的 `f7e3172...`；首轮问题→修改→测试对应见 `FIXLOG.md`。
 
 ## 1. 环境版本实测
 
-命令（PowerShell，仓库根目录）：
-
-```powershell
-.\venv\Scripts\python.exe --version
-.\venv\Scripts\python.exe -c "import importlib.metadata as m; names=['fastapi','starlette','pydantic','pydantic-core','SQLAlchemy','uvicorn','httpx','pytest','playwright']; print('\n'.join(f'{n}=={m.version(n)}' for n in names))"
-node --version
-pnpm --version
-```
-
-原始输出全文（同时存于 `evidence/versions.txt`）：
+`evidence/versions.txt` 原始读数：
 
 ```text
 --- python --version
@@ -29,8 +21,12 @@ uvicorn==0.35.0
 httpx==0.28.1
 pytest==8.4.1
 playwright==1.51.0
---- node --version
+--- node --version (execution bundle)
 v24.22.3
+node path: C:\Users\Hzj\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe
+--- node --version (independent review runtime / final branch matrix)
+v24.12.0
+node path: D:\Strata\node\node.exe
 --- pnpm --version
 11.28.5
 --- browser
@@ -39,84 +35,76 @@ v24.22.3
 466b8e262f1234ffa6f1b9c41ba8412aaa3e5a2bbc4e08fe91ba6813b7ca782b
 ```
 
-前端直接依赖实测：`react 18.3.1`、`react-dom 18.3.1`、`vite 5.4.14`、`@vitejs/plugin-react 4.3.4`、`typescript 5.7.2`、`@types/react 18.3.12`、`@types/react-dom 18.3.1`。浏览器为 `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`，文件版本 `159.0.4402.78`。
+Node 20+ 是声明兼容范围；本轮实际验证 `v24.12.0` 与 `v24.22.3` 两个真实可执行文件。最终分支矩阵使用 `D:\Strata\node\node.exe`（v24.12.0）与 pnpm 11.28.5。
 
-## 2. 参考解完整判分原始输出
+## 2. 参考解最终判分
 
-在 `solution-ref` 上先执行前端构建，再运行一命令判分器。命令：
-
-```powershell
-.\venv\Scripts\python.exe verifier\run_verifier.py --skip-frontend-build
-```
-
-原始输出全文（退出码 0）：
+最终判分器共 **46 项**（37 项非浏览器 + 9 项真实 Edge E2E）。在 `v24.22.3` 下直接运行 `python -m pytest -q verifier` 的完整输出：
 
 ```text
-....................................                                     [100%]
-36 passed in 46.60s
-[verifier] browser: C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
-[verifier] run: D:\ClawHunt\deliverables\p18901-claimbridge-migration\.venv\Scripts\python.exe -m pytest -q verifier
+..............................................                           [100%]
+46 passed in 70.82s (0:01:10)
 ```
 
-该次运行覆盖 31 项非浏览器检查（旧库冻结、环境、迁移、兼容查询、审批/并发、回归）与 5 项真实浏览器 E2E（迁移入口、筛选分页空态、详情/驳回校验/通过、版本冲突恢复、移动视口）。
+在 `v24.12.0` 下运行 `scripts/run_branch_matrix.py`，最终 JSON 摘录：
 
-## 3. 分支判分账（反规避与多正确解）
-
-命令（Node 与 pnpm 不在 PATH 时通过 `CLAIMBRIDGE_NODE`、`CLAIMBRIDGE_PNPM_SCRIPT` 指向真实文件）：
-
-```powershell
-.\venv\Scripts\python.exe scripts\run_branch_matrix.py
+```text
+review-p18901: 42 failed, 4 passed in 51.97s
+solution-ref: 46 passed in 66.20s (0:01:06)
+alt-ref: 46 passed in 63.04s (0:01:03)
+evade-1: 2 failed, 44 passed in 66.35s (0:01:06)
+evade-2: 2 failed, 44 passed in 67.14s (0:01:07)
+evade-3: 1 failed, 45 passed in 75.59s (0:01:15)
 ```
 
-该命令在干净工作树上逐分支构建并运行 `python -m pytest -q --tb=no -rf verifier`，最终恢复原分支并写入 `evidence/branch-matrix.json`（退出码 0）。完整逐项失败清单见该 JSON；摘要如下：
+矩阵退出码 0；完整逐项失败清单与结构见 `evidence/branch-matrix.json`。矩阵默认基线是远程存在的 `review-p18901`，而不再依赖远程不存在的 `main`；传入 `main` 时会映射到 `review-p18901`。基线 4 个通过项仍为旧库/旧服务/旧表约束/LICENSE 等题目给定条件。
 
-| 分支 | 实测结果 | 定向失败用例 |
+## 3. 第 1 轮缺陷的回归覆盖
+
+| 第 1 轮缺陷 | 新增/更新检查 | 修复后结果 |
 |---|---|---|
-| `main`（初始骨架） | 32 failed, 4 passed | 除旧库/旧服务/许可证/旧表约束 4 项外的全部环境、迁移、接口、并发与 UI 检查 |
-| `solution-ref`（SQLAlchemy 2 + 模块化 React） | **36 passed** | 无 |
-| `alt-ref`（标准库 sqlite3 直连 SQL + 单文件 React） | **36 passed** | 无 |
-| `evade-1`（写幂等键但不重放） | 2 failed, 34 passed | `test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures`、`test_ac4_concurrent_same_key_retries_once_and_replays_identical_response` |
-| `evade-2`（增量快照覆盖已有行） | 2 failed, 34 passed | `test_ac2_incremental_snapshot_adds_only_missing_rows_and_conflict_rolls_back`、`test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit` |
-| `evade-3`（版本冲突后抽屉不重载） | 1 failed, 35 passed | `test_ac5_version_conflict_shows_error_reloads_and_hides_actions` |
+| 1 summary-total 前缀 | 4 处 UI E2E 期望 + 截图 DOM 实测；`02/03/14` 画面显示“合计 ¥…” | 46/46 |
+| 2 alt 接受零合计 | `test_ac2_legacy_totals_and_line_invariants_reject_without_writes` 五种非法快照，逐个断言 422 与零写入 | alt-ref/solution-ref 均 46/46；修复前 alt 旧版 39/42，修复后 42/42 |
+| 3 矩阵默认 main 缺失 | 默认 `review-p18901` + `main` 别名 + 基线预期更新 | v24.12.0 矩阵 exit 0，六分支全部完成 |
+| 4 UI 加载/重试/迁移失败/错误映射 | 新增 4 条浏览器测试：加载态、加载失败重试、迁移失败、8 组错误码映射；新增 5 张截图 `11..15` | 46/46；15 张截图 |
+| 5 正文缺源码/完整命令 | 重写 `delivery.json` solution_text：命令列表 + 迁移事务/幂等并发源码片段 + 关键判分断言 + AC 证据 | 见交接 `selfcheck.md` 与最终 delivery 字段检查 |
+| 6 note 校验顺序 | 新增 `test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks`；两实现将备注长度/驳回非空移到 claim 查询之前 | 42/42 审查方边界脚本；46/46 |
+| 7 manifest 断言硬编码 | `shoot.py` 读取 DOM 实际值并逐项比较，失败即抛错；`dom_assertions`/`assertions_ok`/`reached_by_action`/`tap_expect_ok` 按实测生成 | 15 张截图、15 个唯一 SHA；每张 3–7 条 DOM 实测断言 |
+| 8 Node 版本 | `versions.txt`/README/THIRD_PARTY 记录 v24.22.3 与 v24.12.0；最终矩阵在 v24.12.0 下跑完 | v24.22.3 参考解/alt 46/46；v24.12.0 矩阵参考解/alt 46/46 |
+| 9 04 截图无操作按钮 | 04 在滚动抽屉到操作区后拍摄，caption 明示“滚动到操作区”；11 也改为整页，避免加载文案落在视口外 | 15 张图逐张目视复核 |
 
-矩阵总耗时 337.81 秒；各分支构建均为 `ok`。这证明：
+## 4. 测试有效性、oracle 与边界
 
-1. 不完整骨架无法靠空实现或旧服务冒充通过；
-2. 两条实现路径（ORM + 分层组件 / 直连 SQL + 单文件组件）都通过同一公开契约；
-3. 三条规避分别只命中其目标检查，没有把断言写成实现细节的镜像；
-4. 移动端检查使用通用可滚动容器探测，未绑定 `.table-scroll` 之类的实现类名。
-
-## 4. 期望值与 oracle
-
-- **手算字面值**：`test_package.py` 手写旧服务 1002 的完整 JSON 期望；`test_api_contract.py` 手写默认排序 ID 列表、筛选总数与金额（全部 12 笔合计 `2330250` 分，待审批 6 笔合计 `1250250` 分，研发中心 2026-11 合计 `917000` 分等）；`test_migration.py` 手写 115000、128050、18000、197000、360000 等预算与金额。
-- **独立枚举 oracle**：`test_migration.py` 用具名 SQL 从旧库逐表枚举、用 `Decimal` 独立计算分值，和目标库逐字段比对；`test_api_contract.py` 同时启动冻结旧服务与目标服务，对 12 笔详情、全部状态列表和分页输出做逐字段 JSON 相等断言。
-- **反向验证**：`evade-1..3` 与 `main` 基线就是本题的缺陷注入/反规避矩阵，结果见上表；不需要对实现私有函数做白盒断言。
-- **真实浏览器断言**：Playwright 对 `data-*`、可见文本、版本属性、按钮消失、toast 数量做 DOM 断言；截图脚本另对每张图做功能断言，并把结果写入 `evidence/screenshots/manifest.json`。
+- **手算字面值**：`test_package.py` 的旧服务 1002 完整 JSON；`test_api_contract.py` 默认 ID 顺序、12 笔合计 2330250 分、待审批 6 笔 1250250 分、研发 2026-11 两笔 917000 分等；`test_migration.py` 115000/128050/18000/197000/360000 等金额与预算。
+- **独立 oracle**：旧库 SQL 逐表枚举 + `Decimal` 计算与目标库逐字段比对；旧服务与目标 `/legacy/claims` 输出逐字段 JSON 相等。
+- **边界覆盖**：除既有 36 项范围外，新增零/负合计、明细合计不一致、缺明细、无正数明细、超长备注+过期版本、超长备注+不存在申请、加载延迟/失败/重试、迁移失败、8 组错误码映射。
+- **反向验证**：基线 42F/4P；evade-1 2F/44P；evade-2 2F/44P；evade-3 1F/45P；两套正确实现各 46/46。旧 `alt-ref`（审查方提供）在本轮修复前运行审查方 `own_edge_tests.py` 为 `passed=39 failed=3`，其中两项是零合计接受并写入 12 笔/1 次 migration；修复后 `alt-ref` 与 `solution-ref` 运行同一 42 项脚本均为 `passed=42 failed=0`。
 
 ## 5. 截图与证据覆盖
 
-命令：`.\venv\Scripts\python.exe scripts\shoot.py`。原始输出：`wrote 10 screenshots, unique_sha256=10`，退出码 0。
+命令：`python scripts/shoot.py`；退出码 0，原始输出：`wrote 15 screenshots, unique_sha256=15`。
 
-10 张截图与 SHA-256 清单见 `evidence/screenshots/manifest.json`；全部为真实 Edge 无头浏览器生成、逐张目视检查、10 个 SHA-256 互异。覆盖路径：
+所有 15 张 PNG 的实际 SHA-256、字节数与 manifest 一致，SHA 互异。`manifest.json` 每张包含 `reached_by_action`、`action`、`dom_assertions`（actual/expected/ok）、`assertions_ok`、`tap_expect_ok` 与 `assertion_semantics`；布尔值由脚本读取 DOM 后计算，失败即抛错。覆盖：
 
-1. `01-migration-pending.png`：迁移前主视图和空态；
-2. `02-main-list.png`：迁移后主列表、汇总卡、分页；
-3. `03-filter-empty.png`：搜索无结果空态；
-4. `04-detail-submitted.png`：详情抽屉、明细、轨迹；
+1. `01-migration-pending.png`：迁移前主视图与空态；
+2. `02-main-list.png`：迁移后主列表、汇总卡（合计 ¥23,302.50）、分页；
+3. `03-filter-empty.png`：搜索空态（合计 ¥0.00）；
+4. `04-detail-submitted.png`：详情抽屉滚动到操作区，通过/驳回按钮可见；
 5. `05-reject-validation.png`：驳回空意见内联校验；
 6. `06-reject-success.png`：驳回成功与版本更新；
 7. `07-approve-success.png`：通过成功与新事件；
-8. `08-version-conflict.png`：外部审批后的版本冲突、错误提示、详情重载、审批区消失、无成功提示；
+8. `08-version-conflict.png`：外部审批后版本冲突、错误提示、重载、审批区消失、无成功提示；
 9. `09-budget-exceeded.png`：预算不足，申请仍可操作；
-10. `10-mobile-main.png`：390×844 视口无页面横向溢出，列表在横向滚动容器内。
+10. `10-mobile-main.png`：390×844 整页无页面横向溢出，表格在横向滚动容器内；
+11. `11-loading-state.png`：加载中文案“正在加载申请…”；
+12. `12-migration-error.png`：迁移失败提示与未导入态；
+13. `13-load-error.png`：加载失败文案与重试按钮；
+14. `14-load-retry-recovered.png`：点击重试后恢复列表；
+15. `15-error-mapping-forbidden.png`：`forbidden` 映射为“当前身份无权处理申请”。
 
-截图初版曾出现两处证据瑕疵并已修复：`03` 初始只截到空态上半部分，改为整页截图；`08` 曾残留上一笔“已通过”toast，修正实现后在新打开申请或开始审批时清理旧 toast，并重新生成截图和 DOM 断言。
+## 6. 已知取舍与范围
 
-## 6. 已知取舍与待独立审查事项
-
-- 本题包为原创合成基准任务，未引用第三方真实语料/Excel/文档；因此没有“外部公开语料导入”这一层，改用两套独立正确实现、旧服务差异 oracle 和手算字面值交叉验证。这是范围选择，不是遗漏真实客户数据。
-- 身份用 `X-Actor`/`X-Role` 模拟网关传入，未实现登录、密码或用户表；这是可隔离复现的刻意简化，TASK.md 已写明。
-- 目标数据库使用 SQLite WAL + `BEGIN IMMEDIATE` 实现串行写事务，未引入 PostgreSQL；适合无外部服务的一键判分。若客户要求 PG，需要另立变更题包。
-- `alt-ref` 与 `solution-ref` 共用公开契约和固定旧库，但目标后端不共享模块（一个使用 SQLAlchemy 2，一个只用标准库 `sqlite3`），前端一个为多组件、一个为单文件工作台。
-- 内部 AC 与平台 AC 的完整映射见 `docs/AC-MAP.md`；`main` 是候选初始 workspace，不是参考解分支。
-- 独立审查尚未发生；本文件不把“已自查”写成“已通过独立审查”。公开仓库链接校验、匿名克隆与全新目录复验结果记录在交接目录 `selfcheck.md`，不改变本提交的受审内容。
+- 本题包为原创合成基准任务，未引用第三方外部语料；使用固定旧库、两套独立正确实现、旧服务/SQL oracle 与手算字面值交叉验证。这是范围选择。
+- 身份用 `X-Actor`/`X-Role` 模拟网关传入，未实现登录；目标库使用 SQLite WAL + `BEGIN IMMEDIATE`；TASK.md 已写明。
+- 独立审查第 1 轮结论为 fail，本轮修复后尚未获得第 2 轮独立审查结论；不把执行方自查写成“已通过独立审查”。
+- 公开仓库匿名克隆、链接门禁、逐附件字节比较和最终矩阵的公开复跑结果由交接 `selfcheck.md` 与最终发布流程记录；不改变本提交受审内容。

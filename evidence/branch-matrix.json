@@ -1,20 +1,24 @@
 {
   "generated_by": "scripts/run_branch_matrix.py",
+  "baseline_branch": "review-p18901",
+  "branch_alias": {
+    "main": "review-p18901"
+  },
   "branches": [
-    "main",
+    "review-p18901",
     "solution-ref",
     "alt-ref",
     "evade-1",
     "evade-2",
     "evade-3"
   ],
-  "seconds": 337.81,
+  "seconds": 412.11,
   "results": [
     {
-      "branch": "main",
+      "branch": "review-p18901",
       "build": "ok",
       "returncode": 1,
-      "summary": "32 failed, 4 passed in 58.32s",
+      "summary": "42 failed, 4 passed in 51.97s",
       "failed": [
         "verifier/test_api_contract.py::test_ac3_default_list_is_deterministic_with_null_submission_last",
         "verifier/test_api_contract.py::test_ac3_filters_search_summary_and_combined_predicates_are_literal",
@@ -30,6 +34,7 @@
         "verifier/test_decisions.py::test_ac4_concurrent_same_key_retries_once_and_replays_identical_response",
         "verifier/test_decisions.py::test_ac4_concurrent_different_keys_only_one_approval_wins",
         "verifier/test_decisions.py::test_ac4_two_claims_competing_for_one_budget_never_overspend",
+        "verifier/test_decisions.py::test_ac4_body_validation_precedes_claim_lookup_and_version_state_checks",
         "verifier/test_environment.py::test_ac1_target_boots_on_empty_database_and_reports_health",
         "verifier/test_environment.py::test_ac1_built_frontend_is_served_from_the_same_origin",
         "verifier/test_environment.py::test_ac1_unknown_api_and_frontend_routes_do_not_leak_to_spa",
@@ -40,6 +45,11 @@
         "verifier/test_migration.py::test_ac2_new_budget_and_approved_claim_initialize_budget_commitment",
         "verifier/test_migration.py::test_ac2_approved_claim_over_budget_rolls_back_the_whole_snapshot",
         "verifier/test_migration.py::test_ac2_invalid_money_snapshot_is_rejected_without_any_write",
+        "verifier/test_migration.py::test_ac2_legacy_totals_and_line_invariants_reject_without_writes[zero_total]",
+        "verifier/test_migration.py::test_ac2_legacy_totals_and_line_invariants_reject_without_writes[negative_total]",
+        "verifier/test_migration.py::test_ac2_legacy_totals_and_line_invariants_reject_without_writes[line_sum_mismatch]",
+        "verifier/test_migration.py::test_ac2_legacy_totals_and_line_invariants_reject_without_writes[missing_lines]",
+        "verifier/test_migration.py::test_ac2_legacy_totals_and_line_invariants_reject_without_writes[no_positive_lines]",
         "verifier/test_regression.py::test_ac4_migration_replay_does_not_erase_new_approvals",
         "verifier/test_regression.py::test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit",
         "verifier/test_regression.py::test_ac3_decision_failure_does_not_change_visible_list_or_budget",
@@ -47,57 +57,61 @@
         "verifier/test_ui_e2e.py::test_ac5_detail_reject_validation_and_approve_success",
         "verifier/test_ui_e2e.py::test_ac5_version_conflict_shows_error_reloads_and_hides_actions",
         "verifier/test_ui_e2e.py::test_ac5_budget_exceeded_keeps_claim_actionable",
-        "verifier/test_ui_e2e.py::test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow"
+        "verifier/test_ui_e2e.py::test_ac5_mobile_viewport_is_operable_without_page_horizontal_overflow",
+        "verifier/test_ui_e2e.py::test_ac5_loading_copy_is_visible_before_list_resolves",
+        "verifier/test_ui_e2e.py::test_ac5_load_failure_retry_recovers - Assert...",
+        "verifier/test_ui_e2e.py::test_ac5_migration_failure_shows_error_and_keeps_empty_state",
+        "verifier/test_ui_e2e.py::test_ac5_all_fixed_error_codes_map_to_required_messages"
       ],
-      "seconds": 61.85
+      "seconds": 55.51
     },
     {
       "branch": "solution-ref",
       "build": "ok",
       "returncode": 0,
-      "summary": "36 passed in 57.32s",
+      "summary": "46 passed in 66.20s (0:01:06)",
       "failed": [],
-      "seconds": 61.59
+      "seconds": 69.57
     },
     {
       "branch": "alt-ref",
       "build": "ok",
       "returncode": 0,
-      "summary": "36 passed in 51.27s",
+      "summary": "46 passed in 63.04s (0:01:03)",
       "failed": [],
-      "seconds": 54.96
+      "seconds": 66.39
     },
     {
       "branch": "evade-1",
       "build": "ok",
       "returncode": 1,
-      "summary": "2 failed, 34 passed in 47.57s",
+      "summary": "2 failed, 44 passed in 66.35s (0:01:06)",
       "failed": [
         "verifier/test_decisions.py::test_ac4_idempotent_replay_conflicts_and_side_effect_free_failures",
         "verifier/test_decisions.py::test_ac4_concurrent_same_key_retries_once_and_replays_identical_response"
       ],
-      "seconds": 51.43
+      "seconds": 70.07
     },
     {
       "branch": "evade-2",
       "build": "ok",
       "returncode": 1,
-      "summary": "2 failed, 34 passed in 47.98s",
+      "summary": "2 failed, 44 passed in 67.14s (0:01:07)",
       "failed": [
         "verifier/test_migration.py::test_ac2_incremental_snapshot_adds_only_missing_rows_and_conflict_rolls_back",
         "verifier/test_regression.py::test_ac4_a_conflicting_snapshot_after_approval_rolls_back_without_touching_audit"
       ],
-      "seconds": 51.39
+      "seconds": 70.67
     },
     {
       "branch": "evade-3",
       "build": "ok",
       "returncode": 1,
-      "summary": "1 failed, 35 passed in 52.53s",
+      "summary": "1 failed, 45 passed in 75.59s (0:01:15)",
       "failed": [
         "verifier/test_ui_e2e.py::test_ac5_version_conflict_shows_error_reloads_and_hides_actions"
       ],
-      "seconds": 56.08
+      "seconds": 79.5
     }
   ]
 }

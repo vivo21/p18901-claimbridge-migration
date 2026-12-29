@@ -15,7 +15,7 @@
 | pytest | 8.4.1 | MIT | 判分器测试运行器 |
 | Playwright（Python） | 1.51.0 | Apache-2.0 | 无头浏览器驱动 |
 | SQLite | Python 3.10 内置（3.x） | Public Domain | 旧库与目标库 |
-| Node.js | 24.22.3 | MIT | 前端构建运行时 |
+| Node.js | 24.22.3 / 24.12.0（两版本均实测） | MIT | 前端构建运行时 |
 | pnpm | 11.28.5 | MIT | 前端依赖管理 |
 | React | 18.3.1 | MIT | 工作台 UI |
 | React DOM | 18.3.1 | MIT | 工作台渲染 |
